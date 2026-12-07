@@ -56,3 +56,9 @@
 .md-typeset .data-register-table table:not([class]) td:nth-child(n+2):nth-child(-n+12) {
   text-align: center;
 }
+
+/* RO modification: PlantUML diagrams; mkdocs_puml auto-sizes only diagrams
+   wider than tall, so tall ones kept their pixel height and got blank bands above and below. */
+.puml .diagram {
+  height: auto !important;
+}

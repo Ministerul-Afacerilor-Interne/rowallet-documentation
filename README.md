@@ -18,4 +18,4 @@ The project team currently focuses on the design and the implementation of the P
 
 ## Providing Feedback
 
-To provide feedback, please contact us by e-mail at feedback.rowalletdocumentation@mai.gov.ro.
+To provide feedback, please contact us by e-mail at [contact.rowallet@mai.gov.ro](mailto:contact.rowallet@mai.gov.ro).

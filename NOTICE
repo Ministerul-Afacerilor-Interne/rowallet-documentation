@@ -1,0 +1,24 @@
+NOTICE
+
+This repository is the Romanian (RO) adaptation of the German EUDI Wallet
+architecture documentation.
+
+Source:       German National EUDI Wallet: Architecture Documentation
+              (wallet-development-documentation-public)
+              https://bmi.usercontent.opencode.de/eudi-wallet/wallet-development-documentation-public/latest/
+Source repo:  https://gitlab.opencode.de/bmi/eudi-wallet/wallet-development-documentation-public
+Copyright:    © German Federal Ministry of the Interior (BMI)
+Licence:      Creative Commons Attribution 4.0 International (CC BY 4.0)
+              https://creativecommons.org/licenses/by/4.0/
+Baseline:     v0.19.1, tag de/0.19.1-d05b82a (commit d05b82a299c57e7c7755b0cf6f07e7eef0f277ff)
+
+This documentation is an adapted version of the original. See ATTRIBUTION.md
+for the full attribution and the nature of the adaptation.
+
+The unmodified German source is kept in the branch main_upstream.
+
+The licence covers the documentation only. Third-party material (e.g. diagrams,
+ARF/standards excerpts) may be subject to separate terms.
+
+This adaptation is not endorsed by, and does not imply endorsement by, the
+BMI or the German National EUDI Wallet project.

@@ -10,12 +10,13 @@ This chapter documents the overarching roles and components of the architecture 
 
 This section describes the roles that directly participate in credential issuance, storage, presentation, and verification.
 
-In Romania, the PID Provider is the General Directorate for Persons' Records (DGEP), while the Wallet Provider is the General  Directorate for Communications and Information Technology, both operating under the Ministry of Internal Affairs (MoIA).
+In Romania, the PID Provider is the General Directorate for Persons' Records (DGEP), while the Wallet Provider is the General Directorate for Communications and Information Technology, both operating under the Ministry of Internal Affairs (MoIA).
 
 | Name                          | Abbreviation | Description                                                                                          |
 |-------------------------------|--------------|------------------------------------------------------------------------------------------------------|
 | User                          | USER         | Entity that uses the Wallet. Natural person to whom the PID belongs. |
 | PID Provider                  | PP           | Entity that verifies the identity of the User, issues the PID to the User's Wallet and publishes information to let Relying Parties verify the validity of the PID. |
+| eID Server                    | ES           | Entity that verifies the eID Card of the User and provides the contained data groups to the PID Provider. |
 | EAA Provider                  | EP           | Entity that issues Electronic Attestations of Attributes (EAA), including QEAA and PubEAA, to the User's Wallet. |
 | Wallet Provider               | WP           | Entity that provides the Wallet Solution. |
 | Relying Party                 | RP           | Entity that relies on the PID. |
@@ -58,12 +59,11 @@ The Wallet Provider is the General Directorate for Communications and Informatio
 
 An EUDI Wallet Provider develops and operates wallet solutions that store, manage, and present credentials on behalf of users. Wallet Providers ensure the secure handling of sensitive cryptographic material (e.g. private keys) and guarantee that users retain sole control over their PID, EAAs, and other personal data.
 
-
 **Relying Parties**
 
 A Relying Party (RP) is an entity (public or private) that interacts with EUDI Wallets to verify identity data or attributes for authentication, authorization, or service access.
 
-Relying Parties must register and declare their intended use of EUDI Wallet data to ensure compliance with eIDAS 2.0 and ecosystem rules. 
+Relying Parties must register and declare their intended use of EUDI Wallet data to ensure compliance with eIDAS 2.0 and ecosystem rules.
 
 ## 2.1.2 Components
 
@@ -72,12 +72,13 @@ Relying Parties must register and declare their intended use of EUDI Wallet data
 | User Device                               | UD           | The mobile device of the User serves as the host for the Wallet Instance. |
 | Wallet Instance                           | WI           | The Wallet App installed on the User's Device. |
 | Hardware-backed Key Store                 | HKS          | A sub-component of the user device that manages locally stored, hardware-backed cryptographic keys (e.g. TEE, Android StrongBox, iOS Secure Enclave). |
-| Wallet Provider Backend                   | WB           | A service that maintains the lifecycle of Wallet Instances and offers Wallet revocation frontend. |
+| Wallet Provider Backend                   | WPB          | A service that maintains the lifecycle of Wallet Instances and offers Wallet revocation frontend. |
 | Mobile Device Vulnerability Management    | MDVM     | A Service offering a vulnerability management system to the Wallet Provider about vulnerabilities in mobile devices and cryptographic key stores. |
-| Remote Wallet Secure Cryptographic Device | RWSCD     | A Service offering the functionality of a Wallet Secure Cryptographic Device (WSCD) that protects [critical assets](03-cryptography.md). |
-| Remote Wallet Secure Cryptographic Application | RWSCA     | A Service offering the functionality of a Wallet Secure Cryptographic Application (WSCA) for a Wallet Unit that the Wallet Instance accesses remotely. This encompasses [wallet cryptographic operations](../05-remote-wsca/01-remote-wsca.md) for the critical assets with the Remote WSCD. |
+| Remote Wallet Secure Cryptographic Device | RWSCD     | A Service offering the functionality of a Wallet Secure Cryptographic Device (WSCD) that protects [critical assets](03-cryptography.md#235-critical-assets). |
+| Remote Wallet Secure Cryptographic Application | RWSCA     | A Service offering the functionality of a Wallet Secure Cryptographic Application (WSCA) for a Wallet Unit that the Wallet Instance accesses remotely. This encompasses [wallet cryptographic operations](../05-remote-wsca/01-remote-wsca.md#51-rwsca-operations) for the critical assets with the Remote WSCD. |
 | Message Queue                             | MQ           | Entity that provides a message queue for communication between backend-services. |
 | Push Notification Service                 | PNS          | A Service delivering push notifications to Wallet Instances via the Mobile Platform Provider (MPP) |
+| Feature Flag Service                      | FFS          | A Service operated by the Wallet Provider that provides [feature flags](../03-data-flows/11-wallet-activation.md#feature-flags) to Wallet Instances, e.g. the minimum app version. |
 
 ## 2.1.3 Logical Components
 
@@ -92,27 +93,31 @@ Relying Parties must register and declare their intended use of EUDI Wallet data
     <img src="01-wi-app-architecture.excalidraw.svg" alt="Wallet Instance architecture">
 </p>
 
-
 | Name                                 | Description                                                       |
 |--------------------------------------|-------------------------------------------------------------------|
 | Graphical User Interface             | Primary Interface for the user to operate the app (WI). |
 | EUDI Wallet Reference Implementation | [Reference Implementation of the EUDI Wallet](https://github.com/eu-digital-identity-wallet) providing core functionality on OpenID4VC, SD-JWT, ISO mdoc, storage, WSCD interface and implementation for local WSCD. |
-| Wallet backend Client                | Client for accessing Wallet Backend (WB) operations. |
+| Wallet Provider Backend Client       | Client for accessing Wallet Provider Backend (WPB) operations. |
 | MDVM Client                          | Client for accessing Mobile Device Vulnerability Management (MDVM) operations. |
 | Remote WSCA Client                   | Client for accessing Remote WSCA (RWSCA) operations. |
 | PNS Client                           | Client for accessing Push Notification Service operations. |
+| Feature Flag Client                  | Client for fetching and caching feature flags from the Feature Flag Service (FFS). |
 
-## 2.1.5 Wallet Provider Backend (WB)
+## 2.1.5 Wallet Provider Backend (WPB)
+
+![Wallet Provider Backend architecture](01-wpb-architecture.excalidraw.png)
 
 | Name                            | Description                                                                                            |
 |---------------------------------|--------------------------------------------------------------------------------------------------------|
 | Wallet Revocation Website       | Frontend component that provides a website as an interface for the user to revoke its Wallet Instance. |
-| Wallet Provider Backend Service | Backend service offering the WB API to provide Wallet Provider Backend operations to the Wallet Instance, performing wallet revocation and management of Wallet Instance Attestations (WIA). |
-| Wallet Backend Account Database | Database for storing Wallet instance accounts in the Wallet Provider Backend.                          |
+| Wallet Provider Backend Service | Backend service offering the WPB API to provide Wallet Provider Backend operations to the Wallet Instance, performing wallet revocation and management of Wallet Instance Attestations (WIA). |
+| Wallet Provider Backend Account Database | Database for storing Wallet instance accounts in the Wallet Provider Backend.                          |
 | Hardware Security Module (HSM)  | Hardware module for storing cryptographic keys used to sign Wallet Instance Attestations.              |
 | Status List Service             | Backend service that fetches Token Status Lists for Wallet Instance Attestations from the Wallet Provider Backend Service and provides them publicly accessible for PID Providers. |
 
 ## 2.1.6 Remote Wallet Secure Cryptographic Device and Application (RWSCD/RWSCA)
+
+![Remote Wallet Secure Cryptographic Device architecture](01-rwscd-architecture.excalidraw.png)
 
 | Name                                      | Description                                               |
 |-------------------------------------------|-----------------------------------------------------------|
@@ -120,14 +125,17 @@ Relying Parties must register and declare their intended use of EUDI Wallet data
 | RWSCA Account Database                    | Database for storing Wallet Instance accounts in the Remote WSCA. |
 | HSM Client                                | Client for accessing the HSM to perform key-related operations. |
 | HSM                                       | Cluster of multiple Hardware Security Modules (HSM) that are synced with a common master key and perform cryptographic operations using wrapped keys. |
-| Wallet Secure Cryptographic Application | Logical abstraction that manages [critical assets](03-cryptography.md) by providing [cryptographic operations](../05-remote-wsca/01-remote-wsca.md) through the Wallet Secure Cryptographic Device, as defined by CIR (EU) 2024/2979. |
-| Wallet Secure Cryptographic Device      | Logical abstraction for tamper-resistant device that protects [critical assets](03-cryptography.md) by providing [cryptographic operations](../05-remote-wsca/01-remote-wsca.md) to the Wallet Secure Cryptographic Application, as defined by CIR (EU) 2024/2979. This component is implemented as a Hardware Security Module (HSM), ensuring that keys created within the WSCD never leave the device (unless for encrypted storage). |
+| Wallet Secure Cryptographic Application | Logical abstraction that manages [critical assets](03-cryptography.md#235-critical-assets) by providing [cryptographic operations](../05-remote-wsca/01-remote-wsca.md#51-rwsca-operations) through the Wallet Secure Cryptographic Device, as defined by CIR (EU) 2024/2979. |
+| Wallet Secure Cryptographic Device      | Logical abstraction for tamper-resistant device that protects [critical assets](03-cryptography.md#235-critical-assets) by providing [cryptographic operations](../05-remote-wsca/01-remote-wsca.md#51-rwsca-operations) to the Wallet Secure Cryptographic Application, as defined by CIR (EU) 2024/2979. This component is implemented as a Hardware Security Module (HSM), ensuring that keys created within the WSCD never leave the device (unless for encrypted storage). |
 
 ## 2.1.7 Mobile Device Vulnerability Management Service (MDVM)
 
+![Mobile Device Vulnerability Management Service architecture](01-mdvm-architecture.excalidraw.png)
+
 | Name                                     | Description                                                       |
 |------------------------------------------|-------------------------------------------------------------------|
-| MDVM Service                             | Backend service offering the MDVM API that verifies platform attestations, determines device classes and checks for vulnerabilities using the databases for device class vulnerabilities and leaked Platform Attestation keys. The MDVM service then issues a token that enables WB and RWSCD to act on potential device, app or vulnerability information by restricting the WI's capabilities and actions. |
+| MDVM Service                             | Backend service offering the MDVM API that verifies platform attestations, determines device classes and checks for vulnerabilities using the databases for device class vulnerabilities and leaked Platform Attestation keys. The MDVM service then issues a token that enables WPB and RWSCD to act on potential device, app or vulnerability information by restricting the WI's capabilities and actions. |
+| Mobile Application Integrity Verification | Verification of the integrity of the Wallet App and the User Device with the platform mechanisms of the Mobile Platform Provider: the Google Play Integrity API on Android and Apple App Attest on iOS. The MDVM service verifies the resulting attestations. |
 | Device Class Vulnerability Database      | Vulnerability database that provides device class vulnerability information to the MDVM service. |
 | Leaked Platform Attestation Key Database | Vulnerability database that provides leaked attestation keys for Platform Attestation Services to the MDVM service. |
 | MDVM Account Database                    | Database for storing Wallet Instance accounts in the MDVM. |

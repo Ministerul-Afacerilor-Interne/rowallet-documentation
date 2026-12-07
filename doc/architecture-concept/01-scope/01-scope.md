@@ -1,4 +1,4 @@
-# 1 Scope 
+# 1 Scope
 
 This document is part of the process for implementing the EU Digital Identity Wallet (EUDIW) in Romania. It proposes architectural, governance, and operational models for the national EUDI Wallet (RO Wallet) ecosystem that is interoperable across the EU while complying to Romanian’s legal, technical, and institutional landscape.
 
@@ -54,7 +54,4 @@ Future ARF updates and Implementing Acts may influence the final design.
 | Revoke PID                            | Function that implements the process by which the validity of a PID is temporarily (suspend) or permanently revoked. This includes the option for the user to initiate the revocation process. |
 | Delete PID                            | Function that implements the process of deleting a PID from the Wallet Instance of the user. |
 
-## 1.3 EAA Lifecycle
-
-!!! note "Planned update"
-This section will be completed and expanded in a future release.
+<!-- RO modification: Section 1.3 EAA Lifecycle was removed following synchronization with the latest upstream version. -->

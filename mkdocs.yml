@@ -114,7 +114,7 @@ nav:
   - Home:
     - "index.md"
     - "architecture-concept/table-of-content.md"
-    - "architecture-concept/release-notes.md"
+    - "architecture-concept/release-notes-ro.md"
     - Attribution and Sources: "attribution.md"
   - 1. Scope: "architecture-concept/01-scope/01-scope.md"
   - 2. Architecture:
@@ -131,16 +131,25 @@ nav:
       - "architecture-concept/03-data-flows/14-wallet-deletion.md"
     - 3.2. PID Lifecycle:
       - "architecture-concept/03-data-flows/21-pid-issuance.md"
-      - "architecture-concept/03-data-flows/22-pid-presentation.md"
+      - "architecture-concept/03-data-flows/22-remote-pid-presentation.md"
       - "architecture-concept/03-data-flows/23-pid-deletion.md"
     - 3.3. EAA Lifecycle:
       - "architecture-concept/03-data-flows/31-eaa-issuance.md"
-      - "architecture-concept/03-data-flows/32-eaa-presentation.md"
+      - "architecture-concept/03-data-flows/32-remote-eaa-presentation.md"
       - "architecture-concept/03-data-flows/33-eaa-deletion.md"
-  - 4. Wallet Backend: "architecture-concept/04-wallet-backend/01-wallet-backend.md"
+  - 4. Wallet Provider Backend: "architecture-concept/04-wallet-provider-backend/01-wallet-provider-backend.md"
   - 5. Remote WSCA: "architecture-concept/05-remote-wsca/01-remote-wsca.md"
-  - 6. MDVM: "architecture-concept/06-mdvm/01-mdvm.md"
+  - 6. MDVM:
+    - "architecture-concept/06-mdvm/01-mdvm-concept.md"
+    - "architecture-concept/06-mdvm/02-mdvm-flows.md"
+    - "architecture-concept/06-mdvm/02-mdvm-android.md"
+    - "architecture-concept/06-mdvm/02-mdvm-ios.md"
   - 7. Push Notification Service: "architecture-concept/07-push-notification-service/01-push-notification-service.md"
   - 8. Message Queue: "architecture-concept/08-message-queue/01-message-queue.md"
-  - 9. UI/UX: "architecture-concept/09-ui-ux/00-index.md"
-  
+  - 9. UI/UX:
+    # RO modification: 9.1 Design Process and User Studies is not part of the RO publication
+    - "architecture-concept/09-ui-ux/02-userflow-diagrams.md"
+    - "architecture-concept/09-ui-ux/03-details-on-a11y.md"
+    # RO modification: 9.4 Design System is not part of the RO publication
+  - Appendix:
+    - "architecture-concept/appendix/eidFlow.md"

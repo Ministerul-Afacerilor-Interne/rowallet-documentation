@@ -29,7 +29,7 @@ are indicated where applicable.
 
 **Copyright:**  
 
-© 2025 German Federal Ministry for Digital Affairs and State Modernisation (BMDS)
+© 2025 German Federal Ministry for Digital Transformation and Government Modernisation (BMDS)
 
 **License:**  
 
@@ -37,7 +37,7 @@ Unless otherwise indicated, this documentation is licensed under the
 [Creative Commons Attribution 4.0 International (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/) license.
 
 Material reproduced or adapted from the Blueprint for the EUDI Wallet Ecosystem in Germany remains subject to the original CC BY 4.0
-license and is attributed to the German Federal Ministry for Digital Affairs and State Modernisation (BMDS).
+license and is attributed to the German Federal Ministry for Digital Transformation and Government Modernisation (BMDS).
 
 For adapted material, the original source and the nature of the adaptation
 are indicated where applicable.
@@ -64,9 +64,9 @@ adapted, the adaptation is identified accordingly.
 ## Attribution
 
 The original source material is © German Federal Ministry of the
-Interior (BMI) and © 2025 German Federal Ministry for Digital Affairs and State Modernisation (BMDS), and is made available under the
+Interior (BMI) and © 2025 German Federal Ministry for Digital Transformation and Government Modernisation (BMDS), and is made available under the
 **CC BY 4.0** license.
 
 This documentation is an independent adaptation for the RO Wallet
 Ecosystem and is not an official publication of, nor endorsed by, the
-German Federal Ministry of the Interior (BMI) and the German Federal Ministry for Digital Affairs and State Modernisation (BMDS).
+German Federal Ministry of the Interior (BMI) and the German Federal Ministry for Digital Transformation and Government Modernisation (BMDS).
