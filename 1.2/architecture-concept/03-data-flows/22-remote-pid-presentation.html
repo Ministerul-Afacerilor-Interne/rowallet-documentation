@@ -1,0 +1,2153 @@
+<!DOCTYPE html><html lang="en" class="no-js"><head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+      
+      
+      
+        <link rel="prev" href="21-pid-issuance.html">
+      
+      
+        <link rel="next" href="23-pid-deletion.html">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+    
+    
+      
+        <title>3.2.2 Remote PID Presentation - RO Wallet: Architecture Documentation</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+        <script src="../../assets/external/unpkg.com/iframe-worker/shim.js"></script>
+      
+    
+    
+      
+        
+        
+        
+        <link rel="stylesheet" href="../../assets/external/fonts.googleapis.com/css.49ea35f2.css">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../stylesheets/extra.css">
+    
+      <link rel="stylesheet" href="../../assets/mkdocs_puml/puml.css">
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  <link href="../../assets/stylesheets/glightbox.min.css" rel="stylesheet"><script src="../../assets/javascripts/glightbox.min.js"></script><style id="glightbox-style">
+            html.glightbox-open { overflow: initial; height: 100%; }
+            .gslide-title { margin-top: 0px; user-select: text; }
+            .gslide-desc { color: #666; user-select: text; }
+            .gslide-image img { background: white; }
+            .gscrollbar-fixer { padding-right: 15px; }
+            .gdesc-inner { font-size: 0.75rem; }
+            body[data-md-color-scheme="slate"] .gdesc-inner { background: var(--md-default-bg-color); }
+            body[data-md-color-scheme="slate"] .gslide-title { color: var(--md-default-fg-color); }
+            body[data-md-color-scheme="slate"] .gslide-desc { color: var(--md-default-fg-color); }
+        </style></head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#322-remote-pid-presentation" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+      <div data-md-color-scheme="default" data-md-component="outdated" hidden="">
+        
+      </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="RO Wallet: Architecture Documentation" class="md-header__button md-logo" aria-label="RO Wallet: Architecture Documentation" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"></path></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"></path></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            RO Wallet: Architecture Documentation
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              3.2.2 Remote PID Presentation
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo" aria-label="Switch to dark mode" type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden="">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"></path></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo" aria-label="Switch to light mode" type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden="">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"></path></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"></path></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required="">
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"></path></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"></path></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"></path></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix="">
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/Ministerul-Afacerilor-Interne/rowallet-documentation" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"></path></svg>
+  </div>
+  <div class="md-source__repository">
+    rowallet-documentation
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation">
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+  
+
+<nav class="md-nav md-nav--primary md-nav--integrated" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="RO Wallet: Architecture Documentation" class="md-nav__button md-logo" aria-label="RO Wallet: Architecture Documentation" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"></path></svg>
+
+    </a>
+    RO Wallet: Architecture Documentation
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/Ministerul-Afacerilor-Interne/rowallet-documentation" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"></path></svg>
+  </div>
+  <div class="md-source__repository">
+    rowallet-documentation
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix="">
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_1">
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../index.html" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_1" id="__nav_1_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_1_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_1">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Home
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../table-of-content.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Table of Content
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../release-notes-ro.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Release Notes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../attribution.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Attribution and Sources
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../01-scope/01-scope.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1. Scope
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_3">
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2. Architecture
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    2. Architecture
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../02-architecture/01-decomposition.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2.1 Decomposition
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../02-architecture/02-data-register.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2.2 Data Register
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../02-architecture/03-cryptography.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2.3 Cryptography
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../02-architecture/04-communication-channels.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2.4 Communication Channels
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../02-architecture/05-mobile-devices.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2.5 Mobile Devices
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" checked="">
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3. Data Flows
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    3. Data Flows
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_4_1">
+        
+          
+          <label class="md-nav__link" for="__nav_4_1" id="__nav_4_1_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3.1. Wallet Lifecycle
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_1_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_1">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    3.1. Wallet Lifecycle
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="11-wallet-activation.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3.1.1 Wallet Activation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="12-wallet-dashboard.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3.1.2 Wallet Dashboard
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="13-wallet-revocation.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3.1.3 Wallet Revocation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="14-wallet-deletion.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3.1.4 Wallet Deletion
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_2" checked="">
+        
+          
+          <label class="md-nav__link" for="__nav_4_2" id="__nav_4_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3.2. PID Lifecycle
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_2_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_4_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    3.2. PID Lifecycle
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="21-pid-issuance.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3.2.1 PID Issuance
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3.2.2 Remote PID Presentation
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="22-remote-pid-presentation.html" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3.2.2 Remote PID Presentation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix="">
+      
+        <li class="md-nav__item">
+  <a href="#data-flow" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Data Flow
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Data Flow">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#sequence-diagram" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sequence Diagram
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#detailed-description" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Detailed Description
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#batch-credential-refresh" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Batch Credential Refresh
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="23-pid-deletion.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3.2.3 PID Deletion
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_4_3">
+        
+          
+          <label class="md-nav__link" for="__nav_4_3" id="__nav_4_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3.3. EAA Lifecycle
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    3.3. EAA Lifecycle
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="31-eaa-issuance.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3.3.1 EAA Issuance
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="32-remote-eaa-presentation.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3.3.2 Remote EAA Presentation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="33-eaa-deletion.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3.3.3 EAA Deletion
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../04-wallet-provider-backend/01-wallet-provider-backend.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4. Wallet Provider Backend
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../05-remote-wsca/01-remote-wsca.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    5. Remote WSCA
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_7">
+        
+          
+          <label class="md-nav__link" for="__nav_7" id="__nav_7_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6. MDVM
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    6. MDVM
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../06-mdvm/01-mdvm-concept.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6.1 MDVM Concept
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../06-mdvm/02-mdvm-flows.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6.2 MDVM Flows
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../06-mdvm/02-mdvm-android.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6.2.1 MDVM Flow for Android
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../06-mdvm/02-mdvm-ios.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6.2.2 MDVM Flow for iOS
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../07-push-notification-service/01-push-notification-service.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    7. Push Notification Service
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../08-message-queue/01-message-queue.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    8. Message Queue
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_10">
+        
+          
+          <label class="md-nav__link" for="__nav_10" id="__nav_10_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    9. UI/UX
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_10_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_10">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    9. UI/UX
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../09-ui-ux/02-userflow-diagrams.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    9.1 User Flow Diagrams
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../09-ui-ux/03-details-on-a11y.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    9.2 Accessibility
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_11">
+        
+          
+          <label class="md-nav__link" for="__nav_11" id="__nav_11_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Appendix
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_11_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_11">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Appendix
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../appendix/eidFlow.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    A.1 eID Flow
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+                
+
+
+
+
+  <nav class="md-path" aria-label="Navigation">
+    <ol class="md-path__list">
+      
+      
+        
+  
+  
+    
+    
+      
+  
+  
+    
+    
+      <li class="md-path__item">
+        <a href="11-wallet-activation.html" class="md-path__link">
+          
+  <span class="md-ellipsis">
+    3. Data Flows
+  </span>
+
+        </a>
+      </li>
+    
+  
+
+    
+  
+
+      
+        
+  
+  
+    
+    
+      <li class="md-path__item">
+        <a href="21-pid-issuance.html" class="md-path__link">
+          
+  <span class="md-ellipsis">
+    3.2. PID Lifecycle
+  </span>
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ol>
+  </nav>
+
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+    
+      
+    
+    <a href="https://github.com/Ministerul-Afacerilor-Interne/rowallet-documentation/raw/main/doc/architecture-concept/03-data-flows/22-remote-pid-presentation.md" title="View source of this page" class="md-content__button md-icon">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M17 18c.56 0 1 .44 1 1s-.44 1-1 1-1-.44-1-1 .44-1 1-1m0-3c-2.73 0-5.06 1.66-6 4 .94 2.34 3.27 4 6 4s5.06-1.66 6-4c-.94-2.34-3.27-4-6-4m0 6.5a2.5 2.5 0 0 1-2.5-2.5 2.5 2.5 0 0 1 2.5-2.5 2.5 2.5 0 0 1 2.5 2.5 2.5 2.5 0 0 1-2.5 2.5M9.27 20H6V4h7v5h5v4.07c.7.08 1.36.25 2 .49V8l-6-6H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h4.5a8.2 8.2 0 0 1-1.23-2"></path></svg>
+    </a>
+  
+
+
+<h1 id="322-remote-pid-presentation">3.2.2 Remote PID Presentation<a class="headerlink" href="#322-remote-pid-presentation" title="Permanent link">¶</a></h1>
+<p>This section describes the remote PID presentation process based on <a href="https://openid.net/specs/openid-4-verifiable-presentations-1_0.html">OpenID for Verifiable Presentations (OpenID4VP) 1.0</a> as presentation protocol, profiled by <a href="https://openid.net/specs/openid4vc-high-assurance-interoperability-profile-1_0.html">OpenID HAIP 1.0</a> and <a href="https://www.etsi.org/deliver/etsi_ts/119400_119499/11947202/">ETSI TS 119 472-2</a>.</p>
+<p>The process implements the following protocol variants:</p>
+<ul>
+<li>same-device flow to ensure session fixation (in future iterations, cross-device PID presentations may be supported through the W3C Digital Credentials API)</li>
+<li>redirect-based flow with <a href="11-wallet-activation.html#wallet-invocation">custom URL schemes</a> (not W3C Digital Credentials API as specified in Annex A)</li>
+<li>cryptographic holder binding with keys managed by the Remote WSCA (RWSCA) for PID credentials</li>
+<li>one-time policy of batch-issued credentials to meet Verifier-Verifier unlinkability</li>
+<li><a href="https://www.iso.org/standard/69084.html">ISO/IEC 18013-5</a> and <a href="https://datatracker.ietf.org/doc/draft-ietf-oauth-sd-jwt-vc/11/">SD-JWT VC</a> as Credential formats; both encodings of the Romanian PID are presented remotely, as the <a href="https://github.com/Ministerul-Afacerilor-Interne/rowallet-pid/blob/master/RO_PID.md">RO PID Rulebook</a> provides for no presentation of the Romanian PID in proximity (RO_PID_48)</li>
+</ul>
+<p>The <a href="https://github.com/Ministerul-Afacerilor-Interne/rowallet-pid/blob/master/RO_PID.md">RO PID Rulebook</a> governs presentation and selective disclosure in its Section 5.3. Its Section 5.4, on the restrictions on requesting the CNP and on the retention of the portrait by Relying Parties, is withdrawn pending decision; until it is settled, this flow follows the ARF on those points. The following rules of the Rulebook bear on presentation:</p>
+<ul>
+<li>every Wallet Unit and every Relying Party that requests a Romanian PID supports its remote presentation using OpenID4VP as profiled by HAIP; the Rulebook provides for no presentation in proximity and none mediated by the W3C Digital Credentials API, and server retrieval as specified in ISO/IEC 18013-5 is not supported (RO_PID_48);</li>
+<li>the WI does not present any attribute of the PID until it has authenticated the user, presents only the attributes the user has approved, and never presents an attribute that the Relying Party did not request or that the user declined, even where it is mandatory (RO_PID_47);</li>
+<li>where a Relying Party requests the <code>portrait</code>, the WI warns the user that the request involves biometric data, and the user's approval has to be explicit (RO_PID_47);</li>
+<li>the WI never uses a PID private key to sign transactional data received from a Relying Party (RO_PID_49);</li>
+<li>each technical PID is single-use and is presented only once (RO_PID_39);</li>
+<li>a Wallet Instance that holds no unused technical PID and cannot obtain a new batch refuses every request for the PID (RO_PID_40);</li>
+<li>every claim of the SD-JWT VC encoding is individually selectively disclosable (RO_PID_26), and the user may refuse to present any requested attribute, including a mandatory one;</li>
+<li>the WI makes evident to the user that the PID contains a <code>portrait</code> attribute whose value is empty (RO_PID_24).</li>
+</ul>
+<h2 id="data-flow">Data Flow<a class="headerlink" href="#data-flow" title="Permanent link">¶</a></h2>
+<p>This section describes the data flow of the remote PID presentation in a sequence diagram and a more detailed table. <em>Artifacts in italics</em> are further explained in the <a href="../02-architecture/02-data-register.html">data register</a> chapter.</p>
+<h3 id="sequence-diagram">Sequence Diagram<a class="headerlink" href="#sequence-diagram" title="Permanent link">¶</a></h3>
+<div class="puml-container"><div class="puml light" style="display: block"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" contentstyletype="text/css" data-diagram-type="SEQUENCE" height="3359px" preserveAspectRatio="xMidYMid meet" style="width:1308px;height:3359px;background:#FFFFFF;" version="1.1" viewBox="0 0 1308 3359" width="1308px" zoomAndPan="magnify" class="diagram"><title>Remote PID Presentation
+
+&lt;font color=blue&gt;blue&lt;/font&gt; sequence numbers for steps detailed in other diagrams
+solid line arrows represent technical functionality, dotted line arrows represent non-technical/user functionality</title><defs></defs><g><text fill="#000000" font-family="sans-serif" font-size="14" font-weight="bold" lengthAdjust="spacing" textLength="199.1787" x="554.0571" y="27.9951">Remote PID Presentation</text><text fill="#000000" font-family="sans-serif" font-size="14" font-weight="bold" lengthAdjust="spacing" textLength="4.874" x="651.2095" y="44.292">&nbsp;</text><text fill="#0000FF" font-family="sans-serif" font-size="14" font-weight="bold" lengthAdjust="spacing" textLength="34.2822" x="414.2041" y="60.5889">blue</text><text fill="#000000" font-family="sans-serif" font-size="14" font-weight="bold" lengthAdjust="spacing" textLength="439.7285" x="453.3604" y="60.5889">sequence numbers for steps detailed in other diagrams</text><text fill="#000000" font-family="sans-serif" font-size="14" font-weight="bold" lengthAdjust="spacing" textLength="889.2871" x="209.0029" y="76.8857">solid line arrows represent technical functionality, dotted line arrows represent non-technical/user functionality</text><g><title>User</title><rect fill="#000000" fill-opacity="0.00000" height="3110.9922" width="8" x="19.9551" y="167.4844"></rect><line style="stroke:#181818;stroke-width:0.5;stroke-dasharray:5,5;" x1="23" x2="23" y1="167.4844" y2="3278.4766"></line></g><g><title>User Device Browser</title><rect fill="#000000" fill-opacity="0.00000" height="3110.9922" width="8" x="261.3887" y="167.4844"></rect><line style="stroke:#181818;stroke-width:0.5;stroke-dasharray:5,5;" x1="264.5244" x2="264.5244" y1="167.4844" y2="3278.4766"></line></g><g><title>Relying Party .RP.</title><rect fill="#000000" fill-opacity="0.00000" height="3110.9922" width="8" x="524.5439" y="167.4844"></rect><line style="stroke:#181818;stroke-width:0.5;stroke-dasharray:5,5;" x1="528.1885" x2="528.1885" y1="167.4844" y2="3278.4766"></line></g><g><title>Wallet Instance App .WI.</title><rect fill="#000000" fill-opacity="0.00000" height="3110.9922" width="8" x="780.9048" y="167.4844"></rect><line style="stroke:#181818;stroke-width:0.5;stroke-dasharray:5,5;" x1="784.1807" x2="784.1807" y1="167.4844" y2="3278.4766"></line></g><g><title>Remote WSCA .RWSCA.</title><rect fill="#000000" fill-opacity="0.00000" height="3110.9922" width="8" x="1038.7725" y="167.4844"></rect><line style="stroke:#181818;stroke-width:0.5;stroke-dasharray:5,5;" x1="1042.5913" x2="1042.5913" y1="167.4844" y2="3278.4766"></line></g><g class="participant participant-head" data-participant="u"><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="31.9102" x="5" y="164.1826">User</text><ellipse cx="23.9551" cy="99.6875" fill="#E2E2F0" rx="8" ry="8" style="stroke:#181818;stroke-width:0.5;"></ellipse><path d="M23.9551,107.6875 L23.9551,134.6875 M10.9551,115.6875 L36.9551,115.6875 M23.9551,134.6875 L10.9551,149.6875 M23.9551,134.6875 L36.9551,149.6875" fill="none" style="stroke:#181818;stroke-width:0.5;"></path></g><g class="participant participant-tail" data-participant="u"><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="31.9102" x="5" y="3290.4717">User</text><ellipse cx="23.9551" cy="3302.2734" fill="#E2E2F0" rx="8" ry="8" style="stroke:#181818;stroke-width:0.5;"></ellipse><path d="M23.9551,3310.2734 L23.9551,3337.2734 M10.9551,3318.2734 L36.9551,3318.2734 M23.9551,3337.2734 L10.9551,3352.2734 M23.9551,3337.2734 L36.9551,3352.2734" fill="none" style="stroke:#181818;stroke-width:0.5;"></path></g><g class="participant participant-head" data-participant="b"><rect fill="#E2E2F0" height="30.2969" rx="2.5" ry="2.5" style="stroke:#181818;stroke-width:0.5;" width="159.7285" x="185.5244" y="136.1875"></rect><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="145.7285" x="192.5244" y="156.1826">User Device Browser</text></g><g class="participant participant-tail" data-participant="b"><rect fill="#E2E2F0" height="30.2969" rx="2.5" ry="2.5" style="stroke:#181818;stroke-width:0.5;" width="159.7285" x="185.5244" y="3277.4766"></rect><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="145.7285" x="192.5244" y="3297.4717">User Device Browser</text></g><g class="participant participant-head" data-participant="rp"><rect fill="#E2E2F0" height="30.2969" rx="2.5" ry="2.5" style="stroke:#181818;stroke-width:0.5;" width="140.7109" x="458.1885" y="136.1875"></rect><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="126.7109" x="465.1885" y="156.1826">Relying Party (RP)</text></g><g class="participant participant-tail" data-participant="rp"><rect fill="#E2E2F0" height="30.2969" rx="2.5" ry="2.5" style="stroke:#181818;stroke-width:0.5;" width="140.7109" x="458.1885" y="3277.4766"></rect><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="126.7109" x="465.1885" y="3297.4717">Relying Party (RP)</text></g><g class="participant participant-head" data-participant="wi"><rect fill="#E2E2F0" height="30.2969" rx="2.5" ry="2.5" style="stroke:#181818;stroke-width:0.5;" width="187.4482" x="691.1807" y="136.1875"></rect><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="173.4482" x="698.1807" y="156.1826">Wallet Instance App (WI)</text></g><g class="participant participant-tail" data-participant="wi"><rect fill="#E2E2F0" height="30.2969" rx="2.5" ry="2.5" style="stroke:#181818;stroke-width:0.5;" width="187.4482" x="691.1807" y="3277.4766"></rect><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="173.4482" x="698.1807" y="3297.4717">Wallet Instance App (WI)</text></g><g class="participant participant-head" data-participant="wscd"><rect fill="#E2E2F0" height="30.2969" rx="2.5" ry="2.5" style="stroke:#181818;stroke-width:0.5;" width="182.3623" x="951.5913" y="136.1875"></rect><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="168.3623" x="958.5913" y="156.1826">Remote WSCA (RWSCA)</text></g><g class="participant participant-tail" data-participant="wscd"><rect fill="#E2E2F0" height="30.2969" rx="2.5" ry="2.5" style="stroke:#181818;stroke-width:0.5;" width="182.3623" x="951.5913" y="3277.4766"></rect><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="168.3623" x="958.5913" y="3297.4717">Remote WSCA (RWSCA)</text></g><g class="message" data-participant-1="u" data-participant-2="b"><polygon fill="#181818" points="253.3887,209.75,263.3887,213.75,253.3887,217.75,257.3887,213.75" style="stroke:#181818;stroke-width:1;"></polygon><line style="stroke:#181818;stroke-width:1;stroke-dasharray:2,2;" x1="23.9551" x2="259.3887" y1="213.75" y2="213.75"></line><text fill="#000000" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacing" textLength="39.019" x="49.0186" y="201.1177">(001)</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="46.9536" x="92.0376" y="193.5513">browse</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="138.9912" y="193.5513">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="48.439" x="143.1235" y="193.5513">Relying</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="191.5625" y="193.5513">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="44.6304" x="195.6948" y="193.5513">Parties</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="50.3623" x="141.0002" y="208.6841">website</text></g><g class="message" data-participant-1="b" data-participant-2="rp"><polygon fill="#181818" points="516.5439,238.8828,526.5439,242.8828,516.5439,246.8828,520.5439,242.8828" style="stroke:#181818;stroke-width:1;"></polygon><line style="stroke:#181818;stroke-width:1;" x1="265.3887" x2="522.5439" y1="242.8828" y2="242.8828"></line><text fill="#000000" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacing" textLength="39.019" x="277.3887" y="237.8169">(002)</text><text fill="#118888" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="33.5791" x="320.4077" y="237.8169">[TLS]</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="353.9868" y="237.8169">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="33.4966" x="358.1191" y="237.8169">HTTP</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="391.6157" y="237.8169">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="26.2285" x="395.748" y="237.8169">GET</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="421.9766" y="237.8169">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="90.4351" x="426.1089" y="237.8169">&lt;rp-website&gt;</text></g><g class="message" data-participant-1="rp" data-participant-2="rp"><line style="stroke:#181818;stroke-width:1;" x1="528.5439" x2="570.5439" y1="332.5469" y2="332.5469"></line><line style="stroke:#181818;stroke-width:1;" x1="570.5439" x2="570.5439" y1="332.5469" y2="345.5469"></line><line style="stroke:#181818;stroke-width:1;" x1="529.5439" x2="570.5439" y1="345.5469" y2="345.5469"></line><polygon fill="#181818" points="539.5439,341.5469,529.5439,345.5469,539.5439,349.5469,535.5439,345.5469" style="stroke:#181818;stroke-width:1;"></polygon><text fill="#000000" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacing" textLength="39.019" x="535.5439" y="297.2153">(003)</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="58.8936" x="578.563" y="266.9497">generate</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="637.4565" y="266.9497">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" font-style="italic" lengthAdjust="spacing" textLength="128.0513" x="641.5889" y="266.9497">rp_openid4vp_state</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="769.6401" y="266.9497">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="773.7725" y="266.9497">,</text><text fill="#000000" font-family="sans-serif" font-size="13" font-style="italic" lengthAdjust="spacing" textLength="144.3521" x="591.7629" y="282.0825">rp_key_binding_nonce</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="736.115" y="282.0825">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="24.4575" x="740.2473" y="282.0825">and</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="69.5767" x="626.3831" y="297.2153">encryption</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="695.9597" y="297.2153">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="29.9927" x="700.092" y="297.2153">keys</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="5.0718" x="601.3162" y="312.3481">(</text><text fill="#000000" font-family="sans-serif" font-size="13" font-style="italic" lengthAdjust="spacing" textLength="144.6313" x="606.3879" y="312.3481">rp_response_enc_prvk</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="751.0193" y="312.3481">,</text><text fill="#000000" font-family="sans-serif" font-size="13" font-style="italic" lengthAdjust="spacing" textLength="148.0845" x="601.6558" y="327.481">rp_response_enc_pubk</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="5.0718" x="749.7402" y="327.481">)</text></g><g class="message" data-participant-1="rp" data-participant-2="rp"><line style="stroke:#181818;stroke-width:1;" x1="528.5439" x2="570.5439" y1="526.0078" y2="526.0078"></line><line style="stroke:#181818;stroke-width:1;" x1="570.5439" x2="570.5439" y1="526.0078" y2="539.0078"></line><line style="stroke:#181818;stroke-width:1;" x1="529.5439" x2="570.5439" y1="539.0078" y2="539.0078"></line><polygon fill="#181818" points="539.5439,535.0078,529.5439,539.0078,539.5439,543.0078,535.5439,539.0078" style="stroke:#181818;stroke-width:1;"></polygon><text fill="#000000" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacing" textLength="39.019" x="535.5439" y="445.2778">(004)</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="41.5518" x="595.0447" y="369.6138">create</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="636.5964" y="369.6138">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="73.5693" x="640.7288" y="369.6138">OpenID4VP</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="87.0708" x="582.3748" y="384.7466">Authorization</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="669.4456" y="384.7466">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="53.3901" x="673.5779" y="384.7466">Request</text><text fill="#000000" font-family="sans-serif" font-size="13" font-style="italic" lengthAdjust="spacing" textLength="144.8218" x="580.0706" y="399.8794">rp_openid4vp_request</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.3799" x="724.8923" y="399.8794">:</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="5.0718" x="612.9863" y="415.0122">(</text><text fill="#000000" font-family="sans-serif" font-size="13" font-style="italic" lengthAdjust="spacing" textLength="74.166" x="618.0581" y="415.0122">rp_client_id</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="692.2241" y="415.0122">,</text><text fill="#000000" font-family="sans-serif" font-size="13" font-style="italic" lengthAdjust="spacing" textLength="128.0513" x="588.5796" y="430.145">rp_openid4vp_state</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="716.6309" y="430.145">,</text><text fill="#000000" font-family="sans-serif" font-size="13" font-style="italic" lengthAdjust="spacing" textLength="91.3872" x="606.9116" y="445.2778">rp_dcql_query</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="698.2988" y="445.2778">,</text><text fill="#000000" font-family="sans-serif" font-size="13" font-style="italic" lengthAdjust="spacing" textLength="144.3521" x="580.4292" y="460.4106">rp_key_binding_nonce</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="724.7813" y="460.4106">,</text><text fill="#000000" font-family="sans-serif" font-size="13" font-style="italic" lengthAdjust="spacing" textLength="148.0845" x="578.563" y="475.5435">rp_response_enc_pubk</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="726.6475" y="475.5435">,</text><text fill="#000000" font-family="sans-serif" font-size="13" font-style="italic" lengthAdjust="spacing" textLength="103.124" x="601.0432" y="490.6763">rp_response_uri</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="704.1672" y="490.6763">,</text><text fill="#000000" font-family="sans-serif" font-size="13" font-style="italic" lengthAdjust="spacing" textLength="95.9893" x="604.6106" y="505.8091">rp_access_cert</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="700.5999" y="505.8091">,</text><text fill="#000000" font-family="sans-serif" font-size="13" font-style="italic" lengthAdjust="spacing" textLength="127.4736" x="588.3987" y="520.9419">rp_registration_cert</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="5.0718" x="715.8723" y="520.9419">)</text></g><g class="message" data-participant-1="rp" data-participant-2="rp"><line style="stroke:#181818;stroke-width:1;" x1="528.5439" x2="570.5439" y1="583.2734" y2="583.2734"></line><line style="stroke:#181818;stroke-width:1;" x1="570.5439" x2="570.5439" y1="583.2734" y2="596.2734"></line><line style="stroke:#181818;stroke-width:1;" x1="529.5439" x2="570.5439" y1="596.2734" y2="596.2734"></line><polygon fill="#181818" points="539.5439,592.2734,529.5439,596.2734,539.5439,600.2734,535.5439,596.2734" style="stroke:#181818;stroke-width:1;"></polygon><text fill="#000000" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacing" textLength="39.019" x="535.5439" y="570.6411">(005)</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="26.876" x="578.563" y="563.0747">sign</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="605.439" y="563.0747">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" font-style="italic" lengthAdjust="spacing" textLength="144.8218" x="609.5713" y="563.0747">rp_openid4vp_request</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="27.5806" x="584.9678" y="578.2075">with</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="612.5483" y="578.2075">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" font-style="italic" lengthAdjust="spacing" textLength="131.3076" x="616.6807" y="578.2075">rp_access_cert_prvk</text></g><g class="message" data-participant-1="rp" data-participant-2="rp"><line style="stroke:#181818;stroke-width:1;" x1="528.5439" x2="570.5439" y1="640.5391" y2="640.5391"></line><line style="stroke:#181818;stroke-width:1;" x1="570.5439" x2="570.5439" y1="640.5391" y2="653.5391"></line><line style="stroke:#181818;stroke-width:1;" x1="529.5439" x2="570.5439" y1="653.5391" y2="653.5391"></line><polygon fill="#181818" points="539.5439,649.5391,529.5439,653.5391,539.5439,657.5391,535.5439,653.5391" style="stroke:#181818;stroke-width:1;"></polygon><text fill="#000000" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacing" textLength="39.019" x="535.5439" y="627.9067">(006)</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="33.1665" x="581.3052" y="620.3403">store</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="614.4717" y="620.3403">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" font-style="italic" lengthAdjust="spacing" textLength="144.8218" x="618.604" y="620.3403">rp_openid4vp_request</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="17.875" x="578.563" y="635.4731">for</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="596.438" y="635.4731">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="25.7651" x="600.5703" y="635.4731">PAR</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="626.3354" y="635.4731">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="38.0732" x="630.4678" y="635.4731">under</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="668.541" y="635.4731">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" font-style="italic" lengthAdjust="spacing" textLength="93.4946" x="672.6733" y="635.4731">rp_request_uri</text></g><g class="message" data-participant-1="rp" data-participant-2="rp"><line style="stroke:#181818;stroke-width:1;" x1="528.5439" x2="570.5439" y1="697.8047" y2="697.8047"></line><line style="stroke:#181818;stroke-width:1;" x1="570.5439" x2="570.5439" y1="697.8047" y2="710.8047"></line><line style="stroke:#181818;stroke-width:1;" x1="529.5439" x2="570.5439" y1="710.8047" y2="710.8047"></line><polygon fill="#181818" points="539.5439,706.8047,529.5439,710.8047,539.5439,714.8047,535.5439,710.8047" style="stroke:#181818;stroke-width:1;"></polygon><text fill="#000000" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacing" textLength="39.019" x="535.5439" y="685.1724">(007)</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="41.5518" x="578.563" y="677.606">create</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="620.1147" y="677.606">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" font-style="italic" lengthAdjust="spacing" textLength="80.6533" x="624.2471" y="677.606">rp_cookie_id</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="704.9004" y="677.606">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="24.4575" x="709.0327" y="677.606">and</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="733.4902" y="677.606">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="28.355" x="737.6226" y="677.606">bind</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="8.709" x="584.8472" y="692.7388">it</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="593.5562" y="692.7388">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="13.0508" x="597.6885" y="692.7388">to</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="610.7393" y="692.7388">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" font-style="italic" lengthAdjust="spacing" textLength="144.8218" x="614.8716" y="692.7388">rp_openid4vp_request</text></g><g class="message" data-participant-1="rp" data-participant-2="b"><polygon fill="#181818" points="276.3887,766.2031,266.3887,770.2031,276.3887,774.2031,272.3887,770.2031" style="stroke:#181818;stroke-width:1;"></polygon><line style="stroke:#181818;stroke-width:1;" x1="270.3887" x2="527.5439" y1="770.2031" y2="770.2031"></line><text fill="#000000" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacing" textLength="39.019" x="277.4807" y="750.0044">(008)</text><text fill="#118888" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="33.5791" x="321.9883" y="734.8716">[TLS]</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="355.5674" y="734.8716">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="33.4966" x="359.6997" y="734.8716">HTTP</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="393.1963" y="734.8716">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="24.813" x="397.3286" y="734.8716">200</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="422.1416" y="734.8716">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="58.7666" x="426.2739" y="734.8716">&lt;custom</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="485.0405" y="734.8716">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="25.7905" x="489.1729" y="734.8716">URL</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="50.8193" x="320.4998" y="750.0044">scheme</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="371.3191" y="750.0044">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="39.2412" x="375.4514" y="750.0044">linked</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="414.6926" y="750.0044">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" font-style="italic" lengthAdjust="spacing" textLength="93.4946" x="418.825" y="750.0044">rp_request_uri</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="512.3196" y="750.0044">,</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="74.5405" x="333.3665" y="765.1372">Set-Cookie:</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="407.907" y="765.1372">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" font-style="italic" lengthAdjust="spacing" textLength="80.6533" x="412.0393" y="765.1372">rp_cookie_id</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="10.8926" x="492.6926" y="765.1372">&gt;</text></g><g class="message" data-participant-1="u" data-participant-2="b"><polygon fill="#181818" points="253.3887,795.3359,263.3887,799.3359,253.3887,803.3359,257.3887,799.3359" style="stroke:#181818;stroke-width:1;"></polygon><line style="stroke:#181818;stroke-width:1;stroke-dasharray:2,2;" x1="23.9551" x2="259.3887" y1="799.3359" y2="799.3359"></line><text fill="#000000" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacing" textLength="39.019" x="35.9551" y="794.27">(009)</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="45.2334" x="78.9741" y="794.27">initiate</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="124.2075" y="794.27">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="82.5703" x="128.3398" y="794.27">presentation</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="210.9102" y="794.27">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="12.5303" x="215.0425" y="794.27">of</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="227.5728" y="794.27">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="21.6836" x="231.7051" y="794.27">PID</text></g><g class="message" data-participant-1="b" data-participant-2="wi"><polygon fill="#181818" points="772.9048,854.7344,782.9048,858.7344,772.9048,862.7344,776.9048,858.7344" style="stroke:#181818;stroke-width:1;"></polygon><line style="stroke:#181818;stroke-width:1;" x1="265.3887" x2="778.9048" y1="858.7344" y2="858.7344"></line><text fill="#000000" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacing" textLength="39.019" x="405.4897" y="838.5356">(010)</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="43.4434" x="457.7034" y="823.4028">launch</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="501.1467" y="823.4028">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="16.688" x="505.2791" y="823.4028">WI</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="521.967" y="823.4028">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="27.5806" x="526.0994" y="823.4028">with</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="553.6799" y="823.4028">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="47.874" x="557.8123" y="823.4028">custom</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="605.6863" y="823.4028">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="25.7905" x="609.8186" y="823.4028">URL</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="50.8193" x="448.5088" y="838.5356">scheme</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="499.3281" y="838.5356">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="62.5625" x="503.4604" y="838.5356">(eu-eaap:</text><text fill="#000000" font-family="sans-serif" font-size="13" font-style="italic" lengthAdjust="spacing" textLength="4.1323" x="566.0229" y="838.5356">,</text><text fill="#000000" font-family="sans-serif" font-size="13" font-style="italic" lengthAdjust="spacing" textLength="4.1323" x="570.1553" y="838.5356">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" font-style="italic" lengthAdjust="spacing" textLength="53.0854" x="574.2876" y="838.5356">haip-vp:</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="627.373" y="838.5356">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="13.2983" x="631.5054" y="838.5356">or</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="86.7344" x="503.2891" y="853.6685">openid4vp://)</text></g><g class="message" data-participant-1="wi" data-participant-2="rp"><polygon fill="#181818" points="539.5439,899,529.5439,903,539.5439,907,535.5439,903" style="stroke:#181818;stroke-width:1;"></polygon><line style="stroke:#181818;stroke-width:1;" x1="533.5439" x2="783.9048" y1="903" y2="903"></line><text fill="#000000" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacing" textLength="39.019" x="577.575" y="890.3677">(011)</text><text fill="#118888" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="33.5791" x="627.4495" y="882.8013">[TLS]</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="661.0286" y="882.8013">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="33.4966" x="665.1609" y="882.8013">HTTP</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="698.6575" y="882.8013">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="26.2285" x="702.7898" y="882.8013">GET</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="10.8926" x="620.594" y="897.9341">&lt;</text><text fill="#000000" font-family="sans-serif" font-size="13" font-style="italic" lengthAdjust="spacing" textLength="93.4946" x="631.4866" y="897.9341">rp_request_uri</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="10.8926" x="724.9812" y="897.9341">&gt;</text></g><g class="message" data-participant-1="rp" data-participant-2="wi"><polygon fill="#181818" points="772.9048,943.2656,782.9048,947.2656,772.9048,951.2656,776.9048,947.2656" style="stroke:#181818;stroke-width:1;"></polygon><line style="stroke:#181818;stroke-width:1;stroke-dasharray:2,2;" x1="528.5439" x2="778.9048" y1="947.2656" y2="947.2656"></line><text fill="#000000" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacing" textLength="39.019" x="551.9114" y="934.6333">(012)</text><text fill="#118888" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="33.5791" x="628.1572" y="927.0669">[TLS]</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="661.7363" y="927.0669">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="33.4966" x="665.8687" y="927.0669">HTTP</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="699.3652" y="927.0669">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="24.813" x="703.4976" y="927.0669">200</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="10.8926" x="594.9304" y="942.1997">&lt;</text><text fill="#000000" font-family="sans-serif" font-size="13" font-style="italic" lengthAdjust="spacing" textLength="144.8218" x="605.823" y="942.1997">rp_openid4vp_request</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="10.8926" x="750.6448" y="942.1997">&gt;</text></g><g class="message" data-participant-1="wi" data-participant-2="wi"><line style="stroke:#181818;stroke-width:1;" x1="784.9048" x2="826.9048" y1="1052.0625" y2="1052.0625"></line><line style="stroke:#181818;stroke-width:1;" x1="826.9048" x2="826.9048" y1="1052.0625" y2="1065.0625"></line><line style="stroke:#181818;stroke-width:1;" x1="785.9048" x2="826.9048" y1="1065.0625" y2="1065.0625"></line><polygon fill="#181818" points="795.9048,1061.0625,785.9048,1065.0625,795.9048,1069.0625,791.9048,1065.0625" style="stroke:#181818;stroke-width:1;"></polygon><text fill="#000000" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacing" textLength="39.019" x="791.9048" y="1009.1646">(013)</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="36.918" x="834.9238" y="971.3325">verify</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="871.8418" y="971.3325">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" font-style="italic" lengthAdjust="spacing" textLength="144.8218" x="875.9741" y="971.3325">rp_openid4vp_request</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="35.1152" x="845.9465" y="986.4653">using</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="881.0618" y="986.4653">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" font-style="italic" lengthAdjust="spacing" textLength="95.9893" x="885.1941" y="986.4653">rp_access_cert</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="981.1833" y="986.4653">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="24.4575" x="985.3157" y="986.4653">and</text><text fill="#000000" font-family="sans-serif" font-size="13" font-style="italic" lengthAdjust="spacing" textLength="127.4736" x="839.4338" y="1001.5981">rp_registration_cert</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="966.9075" y="1001.5981">,</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="971.0398" y="1001.5981">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="41.1138" x="975.1721" y="1001.5981">match</text><text fill="#000000" font-family="sans-serif" font-size="13" font-style="italic" lengthAdjust="spacing" textLength="91.3872" x="843.4138" y="1016.731">rp_dcql_query</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="934.801" y="1016.731">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="47.9058" x="938.9333" y="1016.731">against</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="986.8391" y="1016.731">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="21.3345" x="990.9714" y="1016.731">the</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="41.7739" x="863.5803" y="1031.8638">claims</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="905.3542" y="1031.8638">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="66.6694" x="909.4866" y="1031.8638">registered</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="976.156" y="1031.8638">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="11.8511" x="980.2883" y="1031.8638">in</text><text fill="#000000" font-family="sans-serif" font-size="13" font-style="italic" lengthAdjust="spacing" textLength="127.4736" x="864.123" y="1046.9966">rp_registration_cert</text></g><g class="message" data-participant-1="wi" data-participant-2="wi"><line style="stroke:#181818;stroke-width:1;" x1="784.9048" x2="826.9048" y1="1154.7266" y2="1154.7266"></line><line style="stroke:#181818;stroke-width:1;" x1="826.9048" x2="826.9048" y1="1154.7266" y2="1167.7266"></line><line style="stroke:#181818;stroke-width:1;" x1="785.9048" x2="826.9048" y1="1167.7266" y2="1167.7266"></line><polygon fill="#181818" points="795.9048,1163.7266,785.9048,1167.7266,795.9048,1171.7266,791.9048,1167.7266" style="stroke:#181818;stroke-width:1;"></polygon><text fill="#000000" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacing" textLength="39.019" x="791.9048" y="1119.395">(014)</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="38.0605" x="834.9238" y="1089.1294">check</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="872.9844" y="1089.1294">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="8.1885" x="877.1167" y="1089.1294">if</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="885.3052" y="1089.1294">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="41.4185" x="889.4375" y="1089.1294">stored</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="930.856" y="1089.1294">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="72.0396" x="934.9883" y="1089.1294">credentials</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="41.1138" x="838.3643" y="1104.2622">match</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="879.478" y="1104.2622">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" font-style="italic" lengthAdjust="spacing" textLength="91.3872" x="883.6104" y="1104.2622">rp_dcql_query</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="974.9976" y="1104.2622">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="24.4575" x="979.1299" y="1104.2622">and</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="53.5488" x="873.7842" y="1119.395">whether</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="927.333" y="1119.395">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="36.7021" x="931.4653" y="1119.395">batch</text><text fill="#000000" font-family="sans-serif" font-size="13" font-style="italic" lengthAdjust="spacing" textLength="114.8862" x="856.2742" y="1134.5278">pp_pid_credential</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="971.1604" y="1134.5278">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="10.3848" x="975.2927" y="1134.5278">is</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="68.2563" x="851.4912" y="1149.6606">exhausted</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="919.7476" y="1149.6606">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="13.2983" x="923.8799" y="1149.6606">or</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="937.1782" y="1149.6606">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="49.1499" x="941.3105" y="1149.6606">expired</text></g><g class="message" data-participant-1="wi" data-participant-2="u"><polygon fill="#181818" points="34.9551,1207.9922,24.9551,1211.9922,34.9551,1215.9922,30.9551,1211.9922" style="stroke:#181818;stroke-width:1;"></polygon><line style="stroke:#181818;stroke-width:1;stroke-dasharray:2,2;" x1="28.9551" x2="783.9048" y1="1211.9922" y2="1211.9922"></line><text fill="#000000" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacing" textLength="39.019" x="291.2476" y="1199.3599">(015)</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="22.2676" x="351.1768" y="1191.7935">ask</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="373.4443" y="1191.7935">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="28.355" x="377.5767" y="1191.7935">user</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="405.9316" y="1191.7935">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="17.875" x="410.064" y="1191.7935">for</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="427.939" y="1191.7935">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="51.4478" x="432.0713" y="1191.7935">consent</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="483.519" y="1191.7935">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="13.0508" x="487.6514" y="1191.7935">to</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="49.7021" x="334.2666" y="1206.9263">present</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="383.9688" y="1206.9263">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="21.6836" x="388.1011" y="1206.9263">PID</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="409.7847" y="1206.9263">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="13.0508" x="413.917" y="1206.9263">to</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="426.9678" y="1206.9263">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="48.439" x="431.1001" y="1206.9263">Relying</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="479.5391" y="1206.9263">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="33.9409" x="483.6714" y="1206.9263">Party</text></g><g class="message" data-participant-1="u" data-participant-2="wi"><polygon fill="#181818" points="772.9048,1237.125,782.9048,1241.125,772.9048,1245.125,776.9048,1241.125" style="stroke:#181818;stroke-width:1;"></polygon><line style="stroke:#181818;stroke-width:1;stroke-dasharray:2,2;" x1="23.9551" x2="778.9048" y1="1241.125" y2="1241.125"></line><text fill="#000000" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacing" textLength="39.019" x="313.8547" y="1236.0591">(016)</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="34.6772" x="356.8738" y="1236.0591">enter</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="391.551" y="1236.0591">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" font-style="italic" lengthAdjust="spacing" textLength="99.3218" x="395.6833" y="1236.0591">user_rwsca_pin</text></g><g class="message" data-participant-1="wi" data-participant-2="wi"><line style="stroke:#181818;stroke-width:1;" x1="784.9048" x2="826.9048" y1="1330.7891" y2="1330.7891"></line><line style="stroke:#181818;stroke-width:1;" x1="826.9048" x2="826.9048" y1="1330.7891" y2="1343.7891"></line><line style="stroke:#181818;stroke-width:1;" x1="785.9048" x2="826.9048" y1="1343.7891" y2="1343.7891"></line><polygon fill="#181818" points="795.9048,1339.7891,785.9048,1343.7891,795.9048,1347.7891,791.9048,1343.7891" style="stroke:#181818;stroke-width:1;"></polygon><text fill="#0000FF" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacing" textLength="39.019" x="791.9048" y="1295.4575">(017)</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="63.9907" x="848.8792" y="1265.1919">optionally</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="912.8699" y="1265.1919">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="43.9004" x="917.0022" y="1265.1919">trigger</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="960.9026" y="1265.1919">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="21.6836" x="965.0349" y="1265.1919">PID</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="74.7817" x="860.7842" y="1280.3247">re-issuance</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="935.5659" y="1280.3247">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="35.1152" x="939.6982" y="1280.3247">using</text><text fill="#000000" font-family="sans-serif" font-size="13" font-style="italic" lengthAdjust="spacing" textLength="112.5947" x="834.9238" y="1295.4575">pp_refresh_token</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="947.5186" y="1295.4575">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="8.1885" x="951.6509" y="1295.4575">if</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="959.8394" y="1295.4575">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="36.7021" x="963.9717" y="1295.4575">batch</text><text fill="#000000" font-family="sans-serif" font-size="13" font-style="italic" lengthAdjust="spacing" textLength="114.8862" x="853.0972" y="1310.5903">pp_pid_credential</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="967.9834" y="1310.5903">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="10.3848" x="972.1157" y="1310.5903">is</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="68.2563" x="848.3142" y="1325.7231">exhausted</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="916.5706" y="1325.7231">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="13.2983" x="920.7029" y="1325.7231">or</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="934.0012" y="1325.7231">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="49.1499" x="938.1335" y="1325.7231">expired</text></g><g class="message" data-participant-1="wi" data-participant-2="wi"><line style="stroke:#181818;stroke-width:1;" x1="784.9048" x2="826.9048" y1="1403.1875" y2="1403.1875"></line><line style="stroke:#181818;stroke-width:1;" x1="826.9048" x2="826.9048" y1="1403.1875" y2="1416.1875"></line><line style="stroke:#181818;stroke-width:1;" x1="785.9048" x2="826.9048" y1="1416.1875" y2="1416.1875"></line><polygon fill="#181818" points="795.9048,1412.1875,785.9048,1416.1875,795.9048,1420.1875,791.9048,1416.1875" style="stroke:#181818;stroke-width:1;"></polygon><text fill="#000000" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacing" textLength="39.019" x="791.9048" y="1382.9888">(018)</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="35.7754" x="834.9238" y="1367.856">apply</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="870.6992" y="1367.856">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="57.9287" x="874.8315" y="1367.856">selective</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="932.7603" y="1367.856">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="65.7046" x="936.8926" y="1367.856">disclosure</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="1002.5972" y="1367.856">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="13.0508" x="1006.7295" y="1367.856">to</text><text fill="#000000" font-family="sans-serif" font-size="13" font-style="italic" lengthAdjust="spacing" textLength="114.8862" x="835.8855" y="1382.9888">pp_pid_credential</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="950.7717" y="1382.9888">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="63.9146" x="954.9041" y="1382.9888">according</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="13.0508" x="873.0669" y="1398.1216">to</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="886.1177" y="1398.1216">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" font-style="italic" lengthAdjust="spacing" textLength="91.3872" x="890.25" y="1398.1216">rp_dcql_query</text></g><g class="message" data-participant-1="wi" data-participant-2="wi"><line style="stroke:#181818;stroke-width:1;" x1="784.9048" x2="826.9048" y1="1490.7188" y2="1490.7188"></line><line style="stroke:#181818;stroke-width:1;" x1="826.9048" x2="826.9048" y1="1490.7188" y2="1503.7188"></line><line style="stroke:#181818;stroke-width:1;" x1="785.9048" x2="826.9048" y1="1503.7188" y2="1503.7188"></line><polygon fill="#181818" points="795.9048,1499.7188,785.9048,1503.7188,795.9048,1507.7188,791.9048,1503.7188" style="stroke:#181818;stroke-width:1;"></polygon><text fill="#000000" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacing" textLength="39.019" x="791.9048" y="1462.9536">(019)</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="58.8936" x="834.9238" y="1440.2544">generate</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="893.8174" y="1440.2544">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" font-style="italic" lengthAdjust="spacing" textLength="134.7036" x="897.9497" y="1440.2544">wi_key_binding_data</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="30.5386" x="842.2109" y="1455.3872">from</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="872.7495" y="1455.3872">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" font-style="italic" lengthAdjust="spacing" textLength="144.3521" x="876.8818" y="1455.3872">rp_key_binding_nonce</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="1021.2339" y="1455.3872">,</text><text fill="#000000" font-family="sans-serif" font-size="13" font-style="italic" lengthAdjust="spacing" textLength="74.166" x="882.4106" y="1470.52">rp_client_id</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="956.5767" y="1470.52">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="24.4575" x="960.709" y="1470.52">and</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="141.7876" x="846.1877" y="1485.6528">SD-JWT/mdoc-specific</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="987.9753" y="1485.6528">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="29.2817" x="992.1077" y="1485.6528">data</text></g><g class="message" data-participant-1="wi" data-participant-2="wi"><line style="stroke:#181818;stroke-width:1;" x1="784.9048" x2="826.9048" y1="1563.1172" y2="1563.1172"></line><line style="stroke:#181818;stroke-width:1;" x1="826.9048" x2="826.9048" y1="1563.1172" y2="1576.1172"></line><line style="stroke:#181818;stroke-width:1;" x1="785.9048" x2="826.9048" y1="1576.1172" y2="1576.1172"></line><polygon fill="#181818" points="795.9048,1572.1172,785.9048,1576.1172,795.9048,1580.1172,791.9048,1576.1172" style="stroke:#181818;stroke-width:1;"></polygon><text fill="#000000" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacing" textLength="39.019" x="791.9048" y="1542.9185">(020)</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="58.8936" x="891.6877" y="1527.7856">generate</text><text fill="#000000" font-family="sans-serif" font-size="13" font-style="italic" lengthAdjust="spacing" textLength="172.4214" x="834.9238" y="1542.9185">wi_key_binding_data_hash</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="30.5386" x="836.4473" y="1558.0513">from</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="866.9858" y="1558.0513">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" font-style="italic" lengthAdjust="spacing" textLength="134.7036" x="871.1182" y="1558.0513">wi_key_binding_data</text></g><g class="message" data-participant-1="wi" data-participant-2="wscd"><polygon fill="#181818" points="1030.7725,1631.5156,1040.7725,1635.5156,1030.7725,1639.5156,1034.7725,1635.5156" style="stroke:#181818;stroke-width:1;"></polygon><line style="stroke:#181818;stroke-width:1;" x1="784.9048" x2="1036.7725" y1="1635.5156" y2="1635.5156"></line><text fill="#0000FF" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacing" textLength="39.019" x="799.5803" y="1615.3169">(021)</text><text fill="#118888" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="33.5791" x="842.5994" y="1600.1841">[TLS]</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="876.1785" y="1600.1841">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="49.7021" x="880.3108" y="1600.1841">request</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="930.0129" y="1600.1841">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="50.7432" x="934.1453" y="1600.1841">Remote</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="984.8884" y="1600.1841">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="39.0762" x="989.0208" y="1600.1841">WSCA</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="31.7573" x="879.8379" y="1615.3169">Start</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="911.5952" y="1615.3169">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="21.3979" x="915.7275" y="1615.3169">PIN</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="937.1255" y="1615.3169">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="49.6006" x="941.2578" y="1615.3169">Session</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="67.4883" x="849.4072" y="1630.4497">operation(</text><text fill="#000000" font-family="sans-serif" font-size="13" font-style="italic" lengthAdjust="spacing" textLength="99.3218" x="916.8955" y="1630.4497">user_rwsca_pin</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="5.0718" x="1016.2173" y="1630.4497">)</text></g><g class="message" data-participant-1="wscd" data-participant-2="wscd"><line style="stroke:#181818;stroke-width:1;" x1="1042.7725" x2="1084.7725" y1="1679.7813" y2="1679.7813"></line><line style="stroke:#181818;stroke-width:1;" x1="1084.7725" x2="1084.7725" y1="1679.7813" y2="1692.7813"></line><line style="stroke:#181818;stroke-width:1;" x1="1043.7725" x2="1084.7725" y1="1692.7813" y2="1692.7813"></line><polygon fill="#181818" points="1053.7725,1688.7813,1043.7725,1692.7813,1053.7725,1696.7813,1049.7725,1692.7813" style="stroke:#181818;stroke-width:1;"></polygon><text fill="#0000FF" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacing" textLength="39.019" x="1049.7725" y="1667.1489">(022)</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="36.918" x="1092.7915" y="1659.5825">verify</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="1129.7095" y="1659.5825">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="23.6831" x="1133.8418" y="1659.5825">two</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="1157.5249" y="1659.5825">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="38.0859" x="1161.6572" y="1659.5825">factor</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="94.5039" x="1099.0154" y="1674.7153">authentication</text></g><g class="message" data-participant-1="wscd" data-participant-2="wi"><polygon fill="#181818" points="795.9048,1748.1797,785.9048,1752.1797,795.9048,1756.1797,791.9048,1752.1797" style="stroke:#181818;stroke-width:1;"></polygon><line style="stroke:#181818;stroke-width:1;" x1="789.9048" x2="1041.7725" y1="1752.1797" y2="1752.1797"></line><text fill="#0000FF" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacing" textLength="39.019" x="811.1267" y="1731.981">(023)</text><text fill="#118888" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="33.5791" x="859.3762" y="1716.8481">[TLS]</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="892.9553" y="1716.8481">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="52.8125" x="897.0876" y="1716.8481">respond</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="949.9001" y="1716.8481">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="31.7573" x="954.0325" y="1716.8481">Start</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="985.7898" y="1716.8481">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="21.3979" x="989.9221" y="1716.8481">PIN</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="48.1216" x="878.0129" y="1731.981">session</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="926.1345" y="1731.981">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="62.4165" x="930.2668" y="1731.981">operation</text><text fill="#000000" font-family="sans-serif" font-size="13" font-style="italic" lengthAdjust="spacing" textLength="162.4048" x="854.1458" y="1747.1138">rwsca_pin_session_token</text></g><g class="message" data-participant-1="wi" data-participant-2="wscd"><polygon fill="#181818" points="1030.7725,1822.7109,1040.7725,1826.7109,1030.7725,1830.7109,1034.7725,1826.7109" style="stroke:#181818;stroke-width:1;"></polygon><line style="stroke:#181818;stroke-width:1;" x1="784.9048" x2="1036.7725" y1="1826.7109" y2="1826.7109"></line><text fill="#0000FF" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacing" textLength="39.019" x="799.5803" y="1798.9458">(024)</text><text fill="#118888" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="33.5791" x="842.5994" y="1776.2466">[TLS]</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="876.1785" y="1776.2466">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="49.7021" x="880.3108" y="1776.2466">request</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="930.0129" y="1776.2466">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="50.7432" x="934.1453" y="1776.2466">Remote</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="984.8884" y="1776.2466">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="39.0762" x="989.0208" y="1776.2466">WSCA</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="28.355" x="887.8962" y="1791.3794">Sign</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="916.2512" y="1791.3794">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="62.4165" x="920.3835" y="1791.3794">operation</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="5.0718" x="844.5354" y="1806.5122">(</text><text fill="#000000" font-family="sans-serif" font-size="13" font-style="italic" lengthAdjust="spacing" textLength="172.4214" x="849.6072" y="1806.5122">wi_key_binding_data_hash</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="1022.0286" y="1806.5122">,</text><text fill="#000000" font-family="sans-serif" font-size="13" font-style="italic" lengthAdjust="spacing" textLength="178.2168" x="843.7039" y="1821.645">rwsca_bound_wrapped_key</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="5.0718" x="1021.9207" y="1821.645">)</text></g><g class="message" data-participant-1="wscd" data-participant-2="wscd"><line style="stroke:#181818;stroke-width:1;" x1="1042.7725" x2="1084.7725" y1="1870.9766" y2="1870.9766"></line><line style="stroke:#181818;stroke-width:1;" x1="1084.7725" x2="1084.7725" y1="1870.9766" y2="1883.9766"></line><line style="stroke:#181818;stroke-width:1;" x1="1043.7725" x2="1084.7725" y1="1883.9766" y2="1883.9766"></line><polygon fill="#181818" points="1053.7725,1879.9766,1043.7725,1883.9766,1053.7725,1887.9766,1049.7725,1883.9766" style="stroke:#181818;stroke-width:1;"></polygon><text fill="#0000FF" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacing" textLength="39.019" x="1049.7725" y="1858.3442">(025)</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="31.9478" x="1092.7915" y="1850.7778">sign(</text><text fill="#000000" font-family="sans-serif" font-size="13" font-style="italic" lengthAdjust="spacing" textLength="172.4214" x="1124.7393" y="1850.7778">wi_key_binding_data_hash</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="1297.1606" y="1850.7778">,</text><text fill="#000000" font-family="sans-serif" font-size="13" font-style="italic" lengthAdjust="spacing" textLength="149.2842" x="1119.8643" y="1865.9106">rwscd_pid_device_prvk</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="5.0718" x="1269.1484" y="1865.9106">)</text></g><g class="message" data-participant-1="wscd" data-participant-2="wi"><polygon fill="#181818" points="795.9048,1924.2422,785.9048,1928.2422,795.9048,1932.2422,791.9048,1928.2422" style="stroke:#181818;stroke-width:1;"></polygon><line style="stroke:#181818;stroke-width:1;" x1="789.9048" x2="1041.7725" y1="1928.2422" y2="1928.2422"></line><text fill="#0000FF" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacing" textLength="39.019" x="796.9048" y="1915.6099">(026)</text><text fill="#118888" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="33.5791" x="840.5681" y="1908.0435">[TLS]</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="874.1472" y="1908.0435">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="52.8125" x="878.2795" y="1908.0435">respond</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="931.092" y="1908.0435">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="28.355" x="935.2244" y="1908.0435">Sign</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="963.5793" y="1908.0435">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="62.4165" x="967.7117" y="1908.0435">operation</text><text fill="#000000" font-family="sans-serif" font-size="13" font-style="italic" lengthAdjust="spacing" textLength="190.8486" x="839.9238" y="1923.1763">rwscd_key_binding_signature</text></g><g class="message" data-participant-1="wi" data-participant-2="wi"><line style="stroke:#181818;stroke-width:1;" x1="784.9048" x2="826.9048" y1="2017.9063" y2="2017.9063"></line><line style="stroke:#181818;stroke-width:1;" x1="826.9048" x2="826.9048" y1="2017.9063" y2="2030.9063"></line><line style="stroke:#181818;stroke-width:1;" x1="785.9048" x2="826.9048" y1="2030.9063" y2="2030.9063"></line><polygon fill="#181818" points="795.9048,2026.9063,785.9048,2030.9063,795.9048,2034.9063,791.9048,2030.9063" style="stroke:#181818;stroke-width:1;"></polygon><text fill="#000000" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacing" textLength="39.019" x="791.9048" y="1982.5747">(027)</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="62.0356" x="834.9238" y="1952.3091">assemble</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="896.9595" y="1952.3091">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" font-style="italic" lengthAdjust="spacing" textLength="129.9302" x="901.0918" y="1952.3091">wi_pid_presentation</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="30.5386" x="848.7681" y="1967.4419">from</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="879.3066" y="1967.4419">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="69.2339" x="883.439" y="1967.4419">selectively</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="952.6729" y="1967.4419">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="60.3726" x="956.8052" y="1967.4419">disclosed</text><text fill="#000000" font-family="sans-serif" font-size="13" font-style="italic" lengthAdjust="spacing" textLength="114.8862" x="873.4636" y="1982.5747">pp_pid_credential</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="988.3499" y="1982.5747">,</text><text fill="#000000" font-family="sans-serif" font-size="13" font-style="italic" lengthAdjust="spacing" textLength="134.7036" x="851.3262" y="1997.7075">wi_key_binding_data</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="986.0298" y="1997.7075">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="24.4575" x="990.1621" y="1997.7075">and</text><text fill="#000000" font-family="sans-serif" font-size="13" font-style="italic" lengthAdjust="spacing" textLength="190.8486" x="837.5486" y="2012.8403">rwscd_key_binding_signature</text></g><g class="message" data-participant-1="wi" data-participant-2="wi"><line style="stroke:#181818;stroke-width:1;" x1="784.9048" x2="826.9048" y1="2090.3047" y2="2090.3047"></line><line style="stroke:#181818;stroke-width:1;" x1="826.9048" x2="826.9048" y1="2090.3047" y2="2103.3047"></line><line style="stroke:#181818;stroke-width:1;" x1="785.9048" x2="826.9048" y1="2103.3047" y2="2103.3047"></line><polygon fill="#181818" points="795.9048,2099.3047,785.9048,2103.3047,795.9048,2107.3047,791.9048,2103.3047" style="stroke:#181818;stroke-width:1;"></polygon><text fill="#000000" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacing" textLength="39.019" x="791.9048" y="2070.106">(028)</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="58.8936" x="834.9238" y="2054.9731">generate</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="893.8174" y="2054.9731">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="69.5767" x="897.9497" y="2054.9731">encryption</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="967.5264" y="2054.9731">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="29.9927" x="971.6587" y="2054.9731">keys</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="5.0718" x="841.0461" y="2070.106">(</text><text fill="#000000" font-family="sans-serif" font-size="13" font-style="italic" lengthAdjust="spacing" textLength="145.2788" x="846.1179" y="2070.106">wi_response_enc_prvk</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="991.3967" y="2070.106">,</text><text fill="#000000" font-family="sans-serif" font-size="13" font-style="italic" lengthAdjust="spacing" textLength="148.7319" x="841.3857" y="2085.2388">wi_response_enc_pubk</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="5.0718" x="990.1177" y="2085.2388">)</text></g><g class="message" data-participant-1="wi" data-participant-2="wi"><line style="stroke:#181818;stroke-width:1;" x1="784.9048" x2="826.9048" y1="2177.8359" y2="2177.8359"></line><line style="stroke:#181818;stroke-width:1;" x1="826.9048" x2="826.9048" y1="2177.8359" y2="2190.8359"></line><line style="stroke:#181818;stroke-width:1;" x1="785.9048" x2="826.9048" y1="2190.8359" y2="2190.8359"></line><polygon fill="#181818" points="795.9048,2186.8359,785.9048,2190.8359,795.9048,2194.8359,791.9048,2190.8359" style="stroke:#181818;stroke-width:1;"></polygon><text fill="#000000" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacing" textLength="39.019" x="791.9048" y="2150.0708">(029)</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="49.772" x="838.7864" y="2127.3716">encrypt</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="888.5583" y="2127.3716">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" font-style="italic" lengthAdjust="spacing" textLength="129.9302" x="892.6907" y="2127.3716">wi_pid_presentation</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="35.1152" x="852.1069" y="2142.5044">using</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="887.2222" y="2142.5044">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="29.9927" x="891.3545" y="2142.5044">keys</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="921.3472" y="2142.5044">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="49.1499" x="925.4795" y="2142.5044">derived</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="974.6294" y="2142.5044">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="30.5386" x="978.7617" y="2142.5044">from</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="42.1484" x="834.9238" y="2157.6372">ECDH(</text><text fill="#000000" font-family="sans-serif" font-size="13" font-style="italic" lengthAdjust="spacing" textLength="145.2788" x="877.0723" y="2157.6372">wi_response_enc_prvk</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="1022.3511" y="2157.6372">,</text><text fill="#000000" font-family="sans-serif" font-size="13" font-style="italic" lengthAdjust="spacing" textLength="148.0845" x="854.1255" y="2172.77">rp_response_enc_pubk</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="5.0718" x="1002.21" y="2172.77">)</text></g><g class="message" data-participant-1="wi" data-participant-2="wi"><line style="stroke:#181818;stroke-width:1;" x1="784.9048" x2="826.9048" y1="2265.3672" y2="2265.3672"></line><line style="stroke:#181818;stroke-width:1;" x1="826.9048" x2="826.9048" y1="2265.3672" y2="2278.3672"></line><line style="stroke:#181818;stroke-width:1;" x1="785.9048" x2="826.9048" y1="2278.3672" y2="2278.3672"></line><polygon fill="#181818" points="795.9048,2274.3672,785.9048,2278.3672,795.9048,2282.3672,791.9048,2278.3672" style="stroke:#181818;stroke-width:1;"></polygon><text fill="#000000" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacing" textLength="39.019" x="791.9048" y="2237.6021">(030)</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="41.5518" x="909.0327" y="2214.9028">create</text><text fill="#000000" font-family="sans-serif" font-size="13" font-style="italic" lengthAdjust="spacing" textLength="155.0986" x="834.9238" y="2230.0356">wi_openid4vp_response</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="990.0225" y="2230.0356">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="30.5386" x="994.1548" y="2230.0356">from</text><text fill="#000000" font-family="sans-serif" font-size="13" font-style="italic" lengthAdjust="spacing" textLength="129.9302" x="850.5486" y="2245.1685">wi_pid_presentation</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="980.4788" y="2245.1685">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="24.4575" x="984.6111" y="2245.1685">and</text><text fill="#000000" font-family="sans-serif" font-size="13" font-style="italic" lengthAdjust="spacing" textLength="128.0513" x="865.783" y="2260.3013">rp_openid4vp_state</text></g><g class="message" data-participant-1="wi" data-participant-2="wi"><line style="stroke:#181818;stroke-width:1;" x1="784.9048" x2="826.9048" y1="2368.0313" y2="2368.0313"></line><line style="stroke:#181818;stroke-width:1;" x1="826.9048" x2="826.9048" y1="2368.0313" y2="2381.0313"></line><line style="stroke:#181818;stroke-width:1;" x1="785.9048" x2="826.9048" y1="2381.0313" y2="2381.0313"></line><polygon fill="#181818" points="795.9048,2377.0313,785.9048,2381.0313,795.9048,2385.0313,791.9048,2381.0313" style="stroke:#181818;stroke-width:1;"></polygon><text fill="#000000" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacing" textLength="39.019" x="791.9048" y="2332.6997">(031)</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="40.9551" x="868.5125" y="2302.4341">delete</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="909.4675" y="2302.4341">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="65.9521" x="913.5999" y="2302.4341">presented</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="85.9536" x="881.0554" y="2317.5669">one-time-use</text><text fill="#000000" font-family="sans-serif" font-size="13" font-style="italic" lengthAdjust="spacing" textLength="114.8862" x="852.2942" y="2332.6997">pp_pid_credential</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="967.1804" y="2332.6997">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="24.4575" x="971.3127" y="2332.6997">and</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="93.3613" x="877.3516" y="2347.8325">corresponding</text><text fill="#000000" font-family="sans-serif" font-size="13" font-style="italic" lengthAdjust="spacing" textLength="178.2168" x="834.9238" y="2362.9653">rwsca_bound_wrapped_key</text></g><g class="message" data-participant-1="wi" data-participant-2="rp"><polygon fill="#181818" points="539.5439,2436.4297,529.5439,2440.4297,539.5439,2444.4297,535.5439,2440.4297" style="stroke:#181818;stroke-width:1;"></polygon><line style="stroke:#181818;stroke-width:1;" x1="533.5439" x2="783.9048" y1="2440.4297" y2="2440.4297"></line><text fill="#000000" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacing" textLength="39.019" x="547.1475" y="2420.231">(032)</text><text fill="#118888" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="33.5791" x="623.4314" y="2405.0981">[TLS]</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="657.0105" y="2405.0981">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="33.4966" x="661.1428" y="2405.0981">HTTP</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="694.6394" y="2405.0981">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="34.2646" x="698.7717" y="2405.0981">POST</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="97.9634" x="595.6763" y="2420.231">&lt;Authorization</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="693.6396" y="2420.231">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="63.0195" x="697.772" y="2420.231">Response</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="5.0718" x="590.1665" y="2435.3638">(</text><text fill="#000000" font-family="sans-serif" font-size="13" font-style="italic" lengthAdjust="spacing" textLength="155.0986" x="595.2383" y="2435.3638">wi_openid4vp_response</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="15.9644" x="750.3369" y="2435.3638">)&gt;</text></g><g class="message" data-participant-1="rp" data-participant-2="rp"><line style="stroke:#181818;stroke-width:1;" x1="528.5439" x2="570.5439" y1="2514.9609" y2="2514.9609"></line><line style="stroke:#181818;stroke-width:1;" x1="570.5439" x2="570.5439" y1="2514.9609" y2="2527.9609"></line><line style="stroke:#181818;stroke-width:1;" x1="529.5439" x2="570.5439" y1="2527.9609" y2="2527.9609"></line><polygon fill="#181818" points="539.5439,2523.9609,529.5439,2527.9609,539.5439,2531.9609,535.5439,2527.9609" style="stroke:#181818;stroke-width:1;"></polygon><text fill="#000000" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacing" textLength="39.019" x="535.5439" y="2487.1958">(033)</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="41.1138" x="590.9727" y="2464.4966">match</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="632.0864" y="2464.4966">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="73.5693" x="636.2188" y="2464.4966">OpenID4VP</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="709.7881" y="2464.4966">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="48.1216" x="713.9204" y="2464.4966">session</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="35.1152" x="578.563" y="2479.6294">using</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="613.6782" y="2479.6294">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" font-style="italic" lengthAdjust="spacing" textLength="128.0513" x="617.8105" y="2479.6294">rp_openid4vp_state</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="745.8618" y="2479.6294">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="24.4575" x="749.9941" y="2479.6294">and</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="33.1665" x="624.8469" y="2494.7622">store</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="658.0134" y="2494.7622">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="66.022" x="662.1458" y="2494.7622">encrypted</text><text fill="#000000" font-family="sans-serif" font-size="13" font-style="italic" lengthAdjust="spacing" textLength="129.9302" x="611.5422" y="2509.895">wi_pid_presentation</text></g><g class="message" data-participant-1="rp" data-participant-2="rp"><line style="stroke:#181818;stroke-width:1;" x1="528.5439" x2="570.5439" y1="2587.3594" y2="2587.3594"></line><line style="stroke:#181818;stroke-width:1;" x1="570.5439" x2="570.5439" y1="2587.3594" y2="2600.3594"></line><line style="stroke:#181818;stroke-width:1;" x1="529.5439" x2="570.5439" y1="2600.3594" y2="2600.3594"></line><polygon fill="#181818" points="539.5439,2596.3594,529.5439,2600.3594,539.5439,2604.3594,535.5439,2600.3594" style="stroke:#181818;stroke-width:1;"></polygon><text fill="#000000" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacing" textLength="39.019" x="535.5439" y="2567.1606">(034)</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="41.5518" x="582.5557" y="2552.0278">create</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="624.1074" y="2552.0278">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="44.5796" x="628.2397" y="2552.0278">unique</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="672.8193" y="2552.0278">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" font-style="italic" lengthAdjust="spacing" textLength="94.5864" x="676.9517" y="2552.0278">rp_redirect_uri</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="24.4575" x="594.7114" y="2567.1606">and</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="619.1689" y="2567.1606">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="28.355" x="623.3013" y="2567.1606">bind</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="651.6563" y="2567.1606">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="8.709" x="655.7886" y="2567.1606">it</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="664.4976" y="2567.1606">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="13.0508" x="668.6299" y="2567.1606">to</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="681.6807" y="2567.1606">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="73.5693" x="685.813" y="2567.1606">OpenID4VP</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="48.1216" x="578.563" y="2582.2935">session</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="626.6846" y="2582.2935">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="12.5303" x="630.8169" y="2582.2935">of</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="643.3472" y="2582.2935">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" font-style="italic" lengthAdjust="spacing" textLength="128.0513" x="647.4795" y="2582.2935">rp_openid4vp_state</text></g><g class="message" data-participant-1="rp" data-participant-2="wi"><polygon fill="#181818" points="772.9048,2640.625,782.9048,2644.625,772.9048,2648.625,776.9048,2644.625" style="stroke:#181818;stroke-width:1;"></polygon><line style="stroke:#181818;stroke-width:1;" x1="528.5439" x2="778.9048" y1="2644.625" y2="2644.625"></line><text fill="#000000" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacing" textLength="39.019" x="577.0291" y="2631.9927">(035)</text><text fill="#118888" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="33.5791" x="628.1572" y="2624.4263">[TLS]</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="661.7363" y="2624.4263">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="33.4966" x="665.8687" y="2624.4263">HTTP</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="699.3652" y="2624.4263">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="24.813" x="703.4976" y="2624.4263">200</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="10.8926" x="620.0481" y="2639.5591">&lt;</text><text fill="#000000" font-family="sans-serif" font-size="13" font-style="italic" lengthAdjust="spacing" textLength="94.5864" x="630.9407" y="2639.5591">rp_redirect_uri</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="10.8926" x="725.5271" y="2639.5591">&gt;</text></g><g class="message" data-participant-1="wi" data-participant-2="b"><polygon fill="#181818" points="276.3887,2684.8906,266.3887,2688.8906,276.3887,2692.8906,272.3887,2688.8906" style="stroke:#181818;stroke-width:1;"></polygon><line style="stroke:#181818;stroke-width:1;" x1="270.3887" x2="783.9048" y1="2688.8906" y2="2688.8906"></line><text fill="#000000" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacing" textLength="39.019" x="437.8438" y="2676.2583">(036)</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="43.4434" x="480.8628" y="2668.6919">launch</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="524.3062" y="2668.6919">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="52.2983" x="528.4385" y="2668.6919">browser</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="580.7368" y="2668.6919">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="27.5806" x="584.8691" y="2668.6919">with</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="10.8926" x="488.4705" y="2683.8247">&lt;</text><text fill="#000000" font-family="sans-serif" font-size="13" font-style="italic" lengthAdjust="spacing" textLength="94.5864" x="499.363" y="2683.8247">rp_redirect_uri</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="10.8926" x="593.9495" y="2683.8247">&gt;</text></g><g class="message" data-participant-1="b" data-participant-2="rp"><polygon fill="#181818" points="516.5439,2744.2891,526.5439,2748.2891,516.5439,2752.2891,520.5439,2748.2891" style="stroke:#181818;stroke-width:1;"></polygon><line style="stroke:#181818;stroke-width:1;" x1="265.3887" x2="522.5439" y1="2748.2891" y2="2748.2891"></line><text fill="#000000" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacing" textLength="39.019" x="288.8875" y="2728.0903">(037)</text><text fill="#118888" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="33.5791" x="367.6914" y="2712.9575">[TLS]</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="401.2705" y="2712.9575">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="33.4966" x="405.4028" y="2712.9575">HTTP</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="438.8994" y="2712.9575">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="26.2285" x="443.0317" y="2712.9575">GET</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="10.8926" x="331.9065" y="2728.0903">&lt;</text><text fill="#000000" font-family="sans-serif" font-size="13" font-style="italic" lengthAdjust="spacing" textLength="94.5864" x="342.7991" y="2728.0903">rp_redirect_uri</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="15.0249" x="437.3855" y="2728.0903">&gt;,</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="452.4104" y="2728.0903">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="48.5024" x="456.5427" y="2728.0903">Cookie:</text><text fill="#000000" font-family="sans-serif" font-size="13" font-style="italic" lengthAdjust="spacing" textLength="80.6533" x="378.1492" y="2743.2231">rp_cookie_id</text></g><g class="message" data-participant-1="rp" data-participant-2="rp"><line style="stroke:#181818;stroke-width:1;" x1="528.5439" x2="570.5439" y1="2822.8203" y2="2822.8203"></line><line style="stroke:#181818;stroke-width:1;" x1="570.5439" x2="570.5439" y1="2822.8203" y2="2835.8203"></line><line style="stroke:#181818;stroke-width:1;" x1="529.5439" x2="570.5439" y1="2835.8203" y2="2835.8203"></line><polygon fill="#181818" points="539.5439,2831.8203,529.5439,2835.8203,539.5439,2839.8203,535.5439,2835.8203" style="stroke:#181818;stroke-width:1;"></polygon><text fill="#000000" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacing" textLength="39.019" x="535.5439" y="2795.0552">(038)</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="36.918" x="593.0198" y="2772.356">verify</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="629.9377" y="2772.356">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="26.3999" x="634.0701" y="2772.356">that</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="660.47" y="2772.356">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="21.3345" x="664.6023" y="2772.356">the</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="685.9368" y="2772.356">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="57.3574" x="690.0691" y="2772.356">provided</text><text fill="#000000" font-family="sans-serif" font-size="13" font-style="italic" lengthAdjust="spacing" textLength="80.6533" x="578.563" y="2787.4888">rp_cookie_id</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="659.2163" y="2787.4888">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="55.8848" x="663.3486" y="2787.4888">matches</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="719.2334" y="2787.4888">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="13.0508" x="723.3657" y="2787.4888">to</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="736.4165" y="2787.4888">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="21.3345" x="740.5488" y="2787.4888">the</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="48.1216" x="615.0366" y="2802.6216">session</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="663.1582" y="2802.6216">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="40.936" x="667.2905" y="2802.6216">bound</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="708.2266" y="2802.6216">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="13.0508" x="712.3589" y="2802.6216">to</text><text fill="#000000" font-family="sans-serif" font-size="13" font-style="italic" lengthAdjust="spacing" textLength="94.5864" x="622.9299" y="2817.7544">rp_redirect_uri</text></g><g class="message" data-participant-1="rp" data-participant-2="rp"><line style="stroke:#181818;stroke-width:1;" x1="528.5439" x2="570.5439" y1="2910.3516" y2="2910.3516"></line><line style="stroke:#181818;stroke-width:1;" x1="570.5439" x2="570.5439" y1="2910.3516" y2="2923.3516"></line><line style="stroke:#181818;stroke-width:1;" x1="529.5439" x2="570.5439" y1="2923.3516" y2="2923.3516"></line><polygon fill="#181818" points="539.5439,2919.3516,529.5439,2923.3516,539.5439,2927.3516,535.5439,2923.3516" style="stroke:#181818;stroke-width:1;"></polygon><text fill="#000000" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacing" textLength="39.019" x="535.5439" y="2882.5864">(039)</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="49.7847" x="584.1458" y="2859.8872">decrypt</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="633.9304" y="2859.8872">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" font-style="italic" lengthAdjust="spacing" textLength="129.9302" x="638.0627" y="2859.8872">wi_pid_presentation</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="35.1152" x="597.4727" y="2875.02">using</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="632.5879" y="2875.02">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="29.9927" x="636.7202" y="2875.02">keys</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="666.7129" y="2875.02">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="49.1499" x="670.8452" y="2875.02">derived</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="719.9951" y="2875.02">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="30.5386" x="724.1274" y="2875.02">from</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="42.1484" x="578.563" y="2890.1528">ECDH(</text><text fill="#000000" font-family="sans-serif" font-size="13" font-style="italic" lengthAdjust="spacing" textLength="148.7319" x="620.7114" y="2890.1528">wi_response_enc_pubk</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="769.4434" y="2890.1528">,</text><text fill="#000000" font-family="sans-serif" font-size="13" font-style="italic" lengthAdjust="spacing" textLength="144.6313" x="601.2178" y="2905.2856">rp_response_enc_prvk</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="5.0718" x="745.8491" y="2905.2856">)</text></g><g class="message" data-participant-1="rp" data-participant-2="rp"><line style="stroke:#181818;stroke-width:1;" x1="528.5439" x2="570.5439" y1="3028.1484" y2="3028.1484"></line><line style="stroke:#181818;stroke-width:1;" x1="570.5439" x2="570.5439" y1="3028.1484" y2="3041.1484"></line><line style="stroke:#181818;stroke-width:1;" x1="529.5439" x2="570.5439" y1="3041.1484" y2="3041.1484"></line><polygon fill="#181818" points="539.5439,3037.1484,529.5439,3041.1484,539.5439,3045.1484,535.5439,3041.1484" style="stroke:#181818;stroke-width:1;"></polygon><text fill="#000000" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacing" textLength="39.019" x="535.5439" y="2985.2505">(040)</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="36.918" x="592.0327" y="2947.4185">verify</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="628.9507" y="2947.4185">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" font-style="italic" lengthAdjust="spacing" textLength="129.9302" x="633.083" y="2947.4185">wi_pid_presentation</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="35.1152" x="584.6377" y="2962.5513">using</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="619.7529" y="2962.5513">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" font-style="italic" lengthAdjust="spacing" textLength="117.9331" x="623.8853" y="2962.5513">pp_pid_auth_pubk</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="741.8184" y="2962.5513">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="24.4575" x="745.9507" y="2962.5513">and</text><text fill="#000000" font-family="sans-serif" font-size="13" font-style="italic" lengthAdjust="spacing" textLength="152.7373" x="578.563" y="2977.6841">rwscd_pid_device_pubk</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="731.3003" y="2977.6841">,</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="735.4326" y="2977.6841">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="36.918" x="739.5649" y="2977.6841">verify</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="23.2197" x="613.5989" y="2992.8169">key</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="636.8186" y="2992.8169">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="48.458" x="640.9509" y="2992.8169">binding</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="689.4089" y="2992.8169">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="47.9058" x="693.5413" y="2992.8169">against</text><text fill="#000000" font-family="sans-serif" font-size="13" font-style="italic" lengthAdjust="spacing" textLength="74.166" x="626.145" y="3007.9497">rp_client_id</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="700.311" y="3007.9497">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="24.4575" x="704.4434" y="3007.9497">and</text><text fill="#000000" font-family="sans-serif" font-size="13" font-style="italic" lengthAdjust="spacing" textLength="144.3521" x="605.3469" y="3023.0825">rp_key_binding_nonce</text></g><g class="message" data-participant-1="rp" data-participant-2="rp"><line style="stroke:#181818;stroke-width:1;" x1="528.5439" x2="570.5439" y1="3085.4141" y2="3085.4141"></line><line style="stroke:#181818;stroke-width:1;" x1="570.5439" x2="570.5439" y1="3085.4141" y2="3098.4141"></line><line style="stroke:#181818;stroke-width:1;" x1="529.5439" x2="570.5439" y1="3098.4141" y2="3098.4141"></line><polygon fill="#181818" points="539.5439,3094.4141,529.5439,3098.4141,539.5439,3102.4141,535.5439,3098.4141" style="stroke:#181818;stroke-width:1;"></polygon><text fill="#000000" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacing" textLength="39.019" x="535.5439" y="3072.7817">(041)</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="46.3442" x="578.563" y="3065.2153">extract</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="624.9072" y="3065.2153">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="69.2339" x="629.0396" y="3065.2153">selectively</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="698.2734" y="3065.2153">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="60.3726" x="702.4058" y="3065.2153">disclosed</text><text fill="#000000" font-family="sans-serif" font-size="13" font-style="italic" lengthAdjust="spacing" textLength="78.9014" x="631.22" y="3080.3481">pp_pid_data</text></g><g class="message" data-participant-1="rp" data-participant-2="b"><polygon fill="#181818" points="276.3887,3138.6797,266.3887,3142.6797,276.3887,3146.6797,272.3887,3142.6797" style="stroke:#181818;stroke-width:1;"></polygon><line style="stroke:#181818;stroke-width:1;" x1="270.3887" x2="527.5439" y1="3142.6797" y2="3142.6797"></line><text fill="#000000" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacing" textLength="39.019" x="289.6047" y="3130.0474">(042)</text><text fill="#118888" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="33.5791" x="332.6238" y="3122.481">[TLS]</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="366.2029" y="3122.481">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="33.4966" x="370.3352" y="3122.481">HTTP</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="403.8318" y="3122.481">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="24.813" x="407.9641" y="3122.481">200</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="432.7771" y="3122.481">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="67.4185" x="436.9094" y="3122.481">&lt;continue</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="27.5806" x="335.4548" y="3137.6138">with</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="363.0354" y="3137.6138">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="90.9492" x="367.1677" y="3137.6138">authenticated</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="458.1169" y="3137.6138">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="39.2476" x="462.2493" y="3137.6138">user&gt;</text></g><g class="message" data-participant-1="wi" data-participant-2="wi"><line style="stroke:#181818;stroke-width:1;" x1="784.9048" x2="826.9048" y1="3247.4766" y2="3247.4766"></line><line style="stroke:#181818;stroke-width:1;" x1="826.9048" x2="826.9048" y1="3247.4766" y2="3260.4766"></line><line style="stroke:#181818;stroke-width:1;" x1="785.9048" x2="826.9048" y1="3260.4766" y2="3260.4766"></line><polygon fill="#181818" points="795.9048,3256.4766,785.9048,3260.4766,795.9048,3264.4766,791.9048,3260.4766" style="stroke:#181818;stroke-width:1;"></polygon><text fill="#0000FF" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacing" textLength="39.019" x="791.9048" y="3204.5786">(043)</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="38.0605" x="834.9238" y="3166.7466">check</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="872.9844" y="3166.7466">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="65.9268" x="877.1167" y="3166.7466">remaining</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="943.0435" y="3166.7466">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="50.7368" x="947.1758" y="3166.7466">number</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="997.9126" y="3166.7466">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="24.4575" x="1002.0449" y="3166.7466">and</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="40.5933" x="881.668" y="3181.8794">expiry</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="922.2612" y="3181.8794">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="12.5303" x="926.3936" y="3181.8794">of</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="938.9238" y="3181.8794">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="36.7021" x="943.0562" y="3181.8794">batch</text><text fill="#000000" font-family="sans-serif" font-size="13" font-style="italic" lengthAdjust="spacing" textLength="114.8862" x="837.1423" y="3197.0122">pp_pid_credential</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="952.0286" y="3197.0122">,</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="956.1609" y="3197.0122">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="63.9907" x="960.2932" y="3197.0122">optionally</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="43.9004" x="836.7742" y="3212.145">trigger</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="880.6746" y="3212.145">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="21.6836" x="884.8069" y="3212.145">PID</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="906.4905" y="3212.145">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="74.7817" x="910.6228" y="3212.145">re-issuance</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="985.4045" y="3212.145">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="35.1152" x="989.5369" y="3212.145">using</text><text fill="#000000" font-family="sans-serif" font-size="13" font-style="italic" lengthAdjust="spacing" textLength="112.5947" x="839.8782" y="3227.2778">pp_refresh_token</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="952.4729" y="3227.2778">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="24.4575" x="956.6052" y="3227.2778">and</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="981.0627" y="3227.2778">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="36.353" x="985.1951" y="3227.2778">reuse</text><text fill="#000000" font-family="sans-serif" font-size="13" font-style="italic" lengthAdjust="spacing" textLength="162.4048" x="849.5107" y="3242.4106">rwsca_pin_session_token</text></g></g></svg></div></div>
+
+<h3 id="detailed-description">Detailed Description<a class="headerlink" href="#detailed-description" title="Permanent link">¶</a></h3>
+<table>
+<thead>
+<tr>
+<th>No</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>001</td>
+<td>The user browses to a Relying Party (RP) website using the browser on its Wallet Instance (WI).</td>
+</tr>
+<tr>
+<td>002</td>
+<td>The browser calls the Relying Party website, most likely using one or multiple HTTP GET requests. One of these requests triggers the Relying Party's server to generate the OpenID4VP Authorization Request as described in steps 003-008.</td>
+</tr>
+<tr>
+<td>003</td>
+<td>The RP generates random values for <em>rp_openid4vp_state</em> and <em>rp_key_binding_nonce</em> with sufficient entropy and an ephemeral response encryption key pair (<em>rp_response_enc_prvk</em>, <em>rp_response_enc_pubk</em>) used for additional application-level encryption with response mode <a href="https://openid.net/specs/openid-4-verifiable-presentations-1_0.html#name-response-mode-direct_postjw"><code>direct_post.jwt</code></a>.</td>
+</tr>
+<tr>
+<td>004 - 005</td>
+<td>The RP creates the OpenID4VP <a href="https://openid.net/specs/openid-4-verifiable-presentations-1_0.html#name-authorization-request">Authorization Request</a> <em>rp_openid4vp_request</em> as a JWT-Secured Authorization Request (JAR) using <a href="https://www.rfc-editor.org/info/rfc9101">RFC9101</a> including:<ul><li> The <em>rp_key_binding_nonce</em> encoded as <a href="https://openid.net/specs/openid-4-verifiable-presentations-1_0.html#section-5.2-2.2"><code>nonce</code></a> that acts as a challenge for the key-binding of the PID presentation in step 019.</li><li>The <em>rp_openid4vp_state</em> encoded as <a href="https://openid.net/specs/openid-4-verifiable-presentations-1_0.html#section-5.2-2.10"><code>state</code></a> that is responded back by the Wallet to let the RP match the session in step 033.</li><li>The <em>rp_response_enc_pubk</em> encoded as <a href="https://openid.net/specs/openid-4-verifiable-presentations-1_0.html#section-5.1-2.4.2.1"><code>client_metadata.jwks</code></a> in the Authorization Request.</li><li>The <em>rp_client_id</em> encoded as <a href="https://openid.net/specs/openid-4-verifiable-presentations-1_0.html#section-5.2-2.8"><code>client_id</code></a> that acts as an identifier for the RP</li><li>The <em>rp_access_cert</em> encoded as <code>x5c</code> JOSE header (following <a href="https://www.etsi.org/deliver/etsi_ts/119400_119499/11941108/">ETSI TS 119 411-8</a>) that provides the access certificate of the RP provided by the Relying Party Registrar, which is also being used as the signing certificate.</li><li>The <em>rp_registration_cert</em> encoded as <a href="https://openid.net/specs/openid-4-verifiable-presentations-1_0.html#name-verifier-info"><code>verifier_info</code></a> (following <a href="https://www.etsi.org/deliver/etsi_ts/119400_119499/119475/">ETSI TS 119 475</a>) that provides the registration certificate of the RP provided by the Relying Party Registrar, conveying the RP's identity, the purpose of the request and the RP's registered data request.</li><li>The <em>rp_dcql_query</em> encoded as <a href="https://openid.net/specs/openid-4-verifiable-presentations-1_0.html#dcql_query"><code>dcql_query</code></a> that describes the credentials requested by the RP, i.e. the PID and its attributes, in SD-JWT VC format (<code>dc+sd-jwt</code>), in mdoc format (<code>mso_mdoc</code>)</li><li>the <code>response_mode</code> is always <a href="https://openid.net/specs/openid-4-verifiable-presentations-1_0.html#name-response-mode-direct_postjw"><code>direct_post.jwt</code></a></li><li>The <em>rp_response_uri</em> encoded as <a href="https://openid.net/specs/openid-4-verifiable-presentations-1_0.html#section-8.2-7.2"><code>response_uri</code></a> that provides the POST endpoint for the response</li></ul> The RP then signs the Authorization Request <em>rp_openid4vp_request</em> with <em>rp_access_cert_prvk</em>.</td>
+</tr>
+<tr>
+<td>006</td>
+<td>The RP stores <em>rp_openid4vp_request</em> as a Pushed Authorization Request according to <a href="https://datatracker.ietf.org/doc/html/rfc9126">RFC9126</a> under <em>rp_request_uri</em>.</td>
+</tr>
+<tr>
+<td>007</td>
+<td>The RP creates an HTTP session ID cookie <em>rp_cookie_id</em> and binds it to <em>rp_openid4vp_request</em>.</td>
+</tr>
+<tr>
+<td>008</td>
+<td>The RP returns the <em>rp_request_uri</em> and sets the <em>rp_cookie_id</em> (using <code>Set-Cookie</code> HTTP headers). The request is embedded into the HTML code of the website, likely as a button using one of the custom URL schemes <code>eu-eaap://</code>, <code>haip-vp://</code> or <code>openid4vp://</code> for <a href="11-wallet-activation.html#wallet-invocation">wallet invocation</a>.</td>
+</tr>
+<tr>
+<td>009 - 010</td>
+<td>The user initiates the PID presentation on the RP's website, likely by pushing a button. The WI is launched by the operating system, passing the <em>rp_request_uri</em> as a parameter within the custom URL.</td>
+</tr>
+<tr>
+<td>011 - 012</td>
+<td>The WI requests the <em>rp_request_uri</em> as a Pushed Authorization Request using a HTTP GET call according to <a href="https://datatracker.ietf.org/doc/html/rfc9126">RFC9126</a>. The RP responds with the <em>rp_openid4vp_request</em> as a Pushed Authorization Response that corresponds to the <em>rp_request_uri</em>.</td>
+</tr>
+<tr>
+<td>013</td>
+<td>The WI validates the fetched <em>rp_openid4vp_request</em> by:<ul><li>verifying the JWS using the <em>rp_access_cert_pubk</em> from the <em>rp_access_cert</em> from the <code>x5c</code> header</li><li>verifying the certificate chain against the root certificate of the Access Certificate Provider</li><li>verifying the Certificate Revocation List (CRL) of <em>rp_access_cert</em></li><li>verifying the JWS of the <em>rp_registration_cert</em></li><li>verifying the certificate chain against the root certificate of the Registration Certificate Provider</li><li>verifying the Token Status List of the <em>rp_registration_cert</em></li><li>matching the requested <em>rp_dcql_query</em> against the <code>claims</code> parameter of the <em>rp_registration_cert</em> and rejecting the request if it asks for attributes beyond the registered ones, thereby protecting the user against over-asking</li><li>extracting the RP's identity and purpose from the <em>rp_registration_cert</em> to be displayed to the user in step 015 - 016.</li></ul></td>
+</tr>
+<tr>
+<td>014</td>
+<td>The WI matches the available, stored credentials (i.e. the PID and optionally additional credentials) against the RP's requested credentials from <em>rp_dcql_query</em>. The following situations may appear:<ul><li>the available credentials do not match the query and the WI has no information to get the requested credential(s) ad-hoc. The WI shows an error and aborts the flow.</li><li>the available credentials do not match the query but the WI has information how to get the requested credential(s) ad-hoc, e.g. through PID issuance or other EAAs from the Credential Catalogue. The WI halts the flow and offers the user to issue the missing credential(s).</li><li>the available credentials have exactly 1 match with the query. The WI continues for the user's consent</li><li>the available credentials have more than 1 match with the query. The WI prepares the options to be displayed to and chosen by the user and continues for the user's consent.</li></ul> The WI selects one unused <em>pp_pid_credential</em> in the format matching the <em>rp_dcql_query</em> and the corresponding <em>rwsca_bound_wrapped_key</em> from the batch for further processing; it never selects a technical PID it has already presented (RO_PID_39). The WI also checks whether the batch of the selected <em>pp_pid_credential</em> is exhausted or expired and, if so, flags that a batch refresh is required in step 017. The exact threshold values and conditions are described in <a href="#batch-credential-refresh">Batch Credential Refresh</a>. If the WI holds no unused, unexpired <em>pp_pid_credential</em> and cannot obtain a new batch in step 017, e.g. for want of connectivity or because the administrative validity period of the logical PID has ended, it refuses the request of the RP (RO_PID_40).</td>
+</tr>
+<tr>
+<td>015 - 016</td>
+<td>The WI presents a consent screen to the user, displaying the identity of the Relying Party, the requested attributes, the purpose, and stored display information about <em>pp_pid_credential</em>: <ul><li>information about the RP from the <em>rp_registration_cert</em><ul><li>the trade name (<code>name</code>)</li><li>the legal name (<code>sub_ln</code>)</li><li>the identifier (<code>sub</code>)</li><li>the country (<code>country</code>)</li><li>the URI to the privacy policy (<code>privacy_policy</code>)</li><li>the URI for support, can be either email or website address (<code>support_uri</code>)</li><li>the intended use of the RP for requesting this data (<code>purpose</code>)</li></ul></li><li>display information of the PID stored during <a href="21-pid-issuance.html">PID issuance</a> from the <em>pp_meta_data</em> (<code>credential_configurations_supported.credential_metadata.display</code>)<ul><li>the PID name (<code>name</code>)</li><li>optional display information (<code>logo</code>, <code>background_color</code>, <code>background_image</code>)</li></ul></li><li>the requested, selectively disclosed attributes of the PID from the <em>rp_dcql_query</em><ul><li>language-specific claim names from the <em>pp_meta_data</em> (<code>credential_configurations_supported.credential_metadata.claims</code>)</li><li>claim values from the <em>pp_pid_credential</em></li><li>the indication that the <code>portrait</code> attribute is present and its value is empty (RO_PID_24)</li></ul></li></ul> The user may deselect any requested attribute, including a mandatory one, and the WI then does not disclose it. Based on this information, the WI asks the user for consent to present its PID (or parts of it, and potentially other credentials) to the Relying Party. If there is more than 1 match to the <em>rp_dcql_query</em>, the WI offers the user to choose between the options. The user consents by entering their <em>user_rwsca_pin</em> required to authorize the signing of the PID presentation with keys secured by the RWSCA/RWSCD. Collecting consent and the <em>user_rwsca_pin</em> at this early point allows the WI to also authorize a potential batch refresh in the following step without prompting the user again. If the user denies the presentation, the WI sends an OpenID4VP error response with the error code <code>access_denied</code> to the <em>rp_response_uri</em> and aborts the flow.</td>
+</tr>
+</tbody>
+</table>
+<p>| 017 (optional) | If step 014 flagged that the batch of <em>pp_pid_credential</em> is exhausted or expired, the WI triggers a <a href="21-pid-issuance.html">PID re-issuance flow</a> using the <em>pp_refresh_token</em> to obtain a fresh batch before continuing, reusing the user authentication just collected in step 015 - 016. Otherwise, this step is skipped. |
+| 018 | The WI prepares the PID presentation and applies the selective disclosure to <em>pp_pid_credential</em> according to <em>rp_dcql_query</em>:</p><ul><li>for mdoc: by removing unnecessary <code>IssuerSignedItemBytes</code> from the <code>IssuerNameSpaces</code></li><li>for SD-JWT VC: by removing unnecessary Disclosures</li></ul>This is the first preparation step that matches flow of the Remote WSCA <a href="../05-remote-wsca/01-remote-wsca.html#523-create-key-sign-data-and-delete-account">Sign operation</a>. |
+| 019 | The WI generates <em>wi_key_binding_data</em>:<ul><li>for SD-JWT VC: the payload of the Key Binding JWT (KB-JWT) with<ul><li><code>nonce</code> set to the exact value of <em>rp_key_binding_nonce</em> from the <em>rp_openid4vp_request</em></li><li><code>aud</code> set to the <em>rp_client_id</em></li><li><code>iat</code> set to the current time</li><li><code>sd_hash</code> set to the hash of <em>pp_pid_credential</em> and the selected disclosures</li></ul></li><li>for mdoc: the <code>DeviceAuthentication</code> structure according to ISO/IEC 18013-5 §9.1.3, where <code>SessionTranscript</code> is the <a href="https://openid.net/specs/openid-4-verifiable-presentations-1_0.html#name-handover-and-sessiontranscr">OpenID4VP SessionTranscript</a> using <em>rp_client_id</em>, <em>rp_key_binding_nonce</em>, <em>rp_response_enc_pubk</em> and <em>rp_response_uri</em>. |
+| 020 | The WI generates the hash <em>wi_key_binding_data_hash</em> from the <em>wi_key_binding_data</em>, as only the hash is passed to the Remote WSCA for signing. |
+| 021 - 023 | The WI requests the Remote WSCA <a href="../05-remote-wsca/01-remote-wsca.html#522-initialize-pin-and-start-pin-session">Start Session PIN</a> authenticating with two factor authentication (<em>wi_mdvm_auth_prvk</em> and <em>wi_rwsca_pin_prvk</em> derived from <em>user_rwsca_pin</em>). The RWSCA returns the <a href="../05-remote-wsca/01-remote-wsca.html#pin-session-token">PIN session token</a> (<em>rwsca_pin_session_token</em>) that attests the user authentication. The WI then deletes the <em>user_rwsca_pin</em> and the derived <em>wi_rwsca_pin_prvk</em>. |
+| 024 - 026 | The WI sends the Remote WSCA <a href="../05-remote-wsca/01-remote-wsca.html#523-create-key-sign-data-and-delete-account">Sign operation</a> authenticating with the possession factor <em>wi_mdvm_auth_prvk</em> and the <em>rwsca_pin_session_token</em> as a proof of user authentication to sign <em>wi_key_binding_data_hash</em> with the <em>rwscd_pid_device_prvk</em> belonging to <em>rwsca_bound_wrapped_key</em> associated to the particular <em>pp_pid_credential</em>. The RWSCA ensures, based on the two factor authentication, that only the account which has created the <em>rwscd_pid_device_prvk</em> is allowed to use this key for a signing operation. The RWSCA supported by RWSCD then signs the hashed input data <em>wi_key_binding_data_hash</em> (without knowing the payload) of <em>wi_key_binding_data</em> using <em>rwscd_pid_device_prvk</em> and responds the signature <em>rwscd_key_binding_signature</em> to the WI. If the presentation process was finished successfully and no further re-issuance is required, the cached <em>rwsca_pin_session_token</em> should be flushed, as explained in the <a href="../05-remote-wsca/01-remote-wsca.html#pin-session-token">PIN Session token</a> section. |
+| 027 | The WI assembles the PID presentation <em>wi_pid_presentation</em> from <em>pp_pid_credential</em>, <em>wi_key_binding_data</em> and <em>rwscd_key_binding_signature</em> and embeds it into the <a href="https://openid.net/specs/openid-4-verifiable-presentations-1_0.html#section-8.1-2.2"><code>vp_token</code> structure</a> under the credential query identifier of the <em>rp_dcql_query</em>:<ul><li>for mdoc: using <em>pp_pid_credential</em> as <code>issuerAuth</code> and using <em>wi_key_binding_data</em> and <em>rwscd_key_binding_signature</em> to assemble <code>deviceSigned</code></li><li>for SD-JWT VC: using <em>pp_pid_credential</em> as <code>Issuer-signed SD-JWT</code>, selective <code>Disclosures</code> and using <em>wi_key_binding_data</em> and <em>rwscd_key_binding_signature</em> to assemble <code>KB-JWT</code>.</li></ul> |<p></p>
+<p>| 028 - 029 | The WI generates an ephemeral response encryption key pair (<em>wi_response_enc_prvk</em>, <em>wi_response_enc_pubk</em> used for additional application-level encryption with response mode <a href="https://openid.net/specs/openid-4-verifiable-presentations-1_0.html#name-response-mode-direct_postjw"><code>direct_post.jwt</code></a>. The WI then encrypts <em>wi_pid_presentation</em> using keys derived from Elliptic Curve Diffie-Hellman using <em>wi_response_enc_prvk</em> and <em>rp_response_enc_pubk</em> using JWE. |
+| 030 | The WI creates the <em>wi_openid4vp_response</em> from the encrypted <em>wi_pid_presentation</em> and the unencrypted <em>rp_openid4vp_state</em>. |
+| 031 | The WI deletes the presented <em>pp_pid_credential</em> and the corresponding <em>rwsca_bound_wrapped_key</em>, as the WI follows a one-time-use policy to enable unlinkability. |
+| 032 | The WI sends the OpenID4VP Authorization Response <em>wi_openid4vp_response</em> as a HTTP POST request to the RP's <em>rp_response_uri</em>. |
+| 033 | The RP matches the OpenID4VP session using <em>rp_openid4vp_state</em> and store the encrypted <em>wi_pid_presentation</em> without validating it yet. The RP must perform a redirect to the WI's browser first to <a href="https://openid.net/specs/openid-4-verifiable-presentations-1_0.html#name-session-fixation">prevent session fixation attacks</a>. |
+| 034 - 035 | The RP therefore creates a unique <em>rp_redirect_uri</em> and binds it to the OpenID4VP session of <em>rp_openid4vp_state</em> and responds to the WI with a HTTP 200 containing the <em>rp_redirect_uri</em>. |
+| 036 - 037 | The WI launches the user device browser with <em>rp_redirect_uri</em>. The browser then makes the HTTP GET request to <em>rp_redirect_uri</em>. As the browser has been in this session before, it provides the <em>rp_cookie_id</em>. |
+| 038 | The RP matches the browser session using the provided <em>rp_cookie_id</em> and can securely map it to the OpenID4VP session bound to <em>rp_redirect_uri</em>. |
+| 039 | The RP decrypts the stored <em>wi_openid4vp_response</em> from Step 030 using keys derived from Elliptic Curve Diffie-Hellman using <em>wi_response_enc_pubk</em> and <em>rp_response_enc_prvk</em>, equivalent to what WI did in Step 029. |
+| 040 - 041 | The RP verifies the contents of the <em>wi_pid_presentation</em> and extracts the selectively disclosed <em>pp_pid_data</em>:</p><ul><li>for OpenID4VP: <a href="https://openid.net/specs/openid-4-verifiable-presentations-1_0.html">vp_token validation</a> and <a href="https://openid.net/specs/openid4vc-high-assurance-interoperability-profile-1_0.html#name-openid-for-verifiable-prese">HAIP Section 5 requirements</a></li><li>the <em>pp_pid_credential</em> is verified using <em>pp_pid_auth_pubk</em>, obtained from the trust anchors of DGEP in the List of Trusted Entities of PID Providers (RO_PID_53):<ul><li>for mdoc: Section 9.1.2 issuer data authentication and Section 9.1.3 mdoc authentication of ISO18013-5</li><li>for SD-JWT: <a href="https://datatracker.ietf.org/doc/html/draft-ietf-oauth-selective-disclosure-jwt-22#name-verification-and-processing">Section 7 of SD-JWT</a></li></ul></li><li>the key binding of <em>rwscd_pid_device_pubk</em> and the binding to the OpenID4VP session of <em>rp_openid4vp_state</em> is verified:<ul><li>for SD-JWT VC: the KB-JWT <code>aud</code> equals <em>rp_client_id</em> and the KB-JWT <code>nonce</code> equals <em>rp_key_binding_nonce</em></li><li>for mdoc: the <code>DeviceAuth</code> is verified over the <code>SessionTranscript</code> that the RP rebuilds from <em>rp_client_id</em>, <em>rp_key_binding_nonce</em>, the JWK thumbprint of <em>rp_response_enc_pubk</em> and <em>rp_response_uri</em></li></ul></li><li>the revocation status of <em>pp_pid_credential</em> using the Token Status List</li></ul>The RP should not permanently store the signed <em>pp_pid_credential</em>, but only the unsigned PID attributes. |<p></p>
+<p>| 042 | The RP responds to the WI in the browser session. |
+| 043 | After the presentation, the WI evaluates the remaining batch of one-time-use <em>pp_pid_credential</em>, as one credential is consumed and deleted per presentation (see step 031). The WI optionally triggers a <a href="21-pid-issuance.html">PID re-issuance flow</a> using the <em>pp_refresh_token</em> to refill the batch if either:</p><ul><li>the number of remaining <em>pp_pid_credential</em> in the batch has fallen to the threshold, or</li><li>the remaining <em>pp_pid_credential</em> are close to their expiry</li></ul>The exact threshold values are described in <a href="#batch-credential-refresh">Batch Credential Refresh</a>. As re-issuance with the refresh token requires user authentication towards the RWSCA, the WI may reuse the still cached <em>rwsca_pin_session_token</em> from this presentation (see step 023) to refill the batch without prompting the user for the <em>user_rwsca_pin</em> again. |<p></p>
+<h2 id="batch-credential-refresh">Batch Credential Refresh<a class="headerlink" href="#batch-credential-refresh" title="Permanent link">¶</a></h2>
+<p>The WI uses the PID as a batch of one-time-use <em>pp_pid_credential</em> (technical PIDs, Method A of the ARF, RO_PID_44), requests a batch size of <code>5</code> for each format during PID issuance, never more than the batch size the PID Provider publishes in <code>batch_credential_issuance.batch_size</code>, and consumes exactly one credential per PID presentation (see step 031). For a PID, the WI stores a long-lived refresh token and the batch of credentials that is refreshed through it:</p>
+<ul>
+<li>the <strong>refresh token</strong>, which represents the logical PID, authorizes a batch refresh via <a href="21-pid-issuance.html">PID re-issuance</a> and is retained across batch refreshes:<ul>
+<li>the <em>pp_refresh_token</em> itself</li>
+<li>the <em>rwsca_bound_wrapped_key</em> for <em>rwscd_rt_prvk</em> for DPoP-binding the refresh token</li>
+<li>the expiry of the <em>pp_refresh_token</em>, which is the end of the administrative validity period of the logical PID (four years, ending on the day before the fourth anniversary of its issuance, RO_PID_13)</li>
+</ul>
+</li>
+<li>the <strong>batch</strong>, which is fully replaced on each refresh:<ul>
+<li>a list of <em>pp_pid_credential</em> in both SD-JWT VC and mdoc format, each with the same dataset and expiry but with different <em>rwscd_pid_device_pubk</em></li>
+<li>a list of <em>rwsca_bound_wrapped_key</em> for <em>rwscd_pid_device_prvk</em> for each <em>pp_pid_credential</em></li>
+</ul>
+</li>
+</ul>
+<p>If the WI refreshes a batch of <em>pp_pid_credential</em>, it must delete all remaining credentials and only keep the new batch to ensure they have a homogeneous data set and the same expiry date. The refresh token is not part of the batch and is retained during a batch refresh. When the administrative validity period of the logical PID ends, the <em>pp_refresh_token</em> expires, replenishment ceases and the user has to enrol again with their CEI through a new <a href="21-pid-issuance.html">PID issuance</a>.</p>
+<p>A batch can no longer be presented in three situations:</p>
+<ul>
+<li><strong>Expiry</strong>: the <em>pp_pid_credential</em> are expired, determined by the <code>exp</code> claim for SD-JWT VC and the <code>validityInfo.validUntil</code> claim for mdoc. The technical validity period of a <em>pp_pid_credential</em> does not exceed two months (RO_PID_38).</li>
+<li><strong>Exhaustion</strong>: all <em>pp_pid_credential</em> of a batch have been consumed.</li>
+<li><strong>Revocation</strong>: the WI found that a <em>pp_pid_credential</em> has been revoked while the logical PID remains valid. The WI then requests a re-issuance without waiting for the user (RO_PID_45). The revocation of the Romanian PID is still under analysis in the Rulebook.</li>
+</ul>
+<p>Replenishment is automatic and does not require any action by the user, for as long as the logical PID is valid and not revoked (RO_PID_42). The lower limits below are set by the WI itself, as the Rulebook leaves them to the Wallet Unit. As re-issuance requires user authentication towards the RWSCA, the WI performs it in the course of a PID presentation, for which the user has already entered the <em>user_rwsca_pin</em>. The WI evaluates the batch before a PID presentation (step 017) and after a PID presentation (step 043). The WI triggers a <a href="21-pid-issuance.html">PID re-issuance flow</a> using the <em>pp_refresh_token</em> whenever one of the following refresh conditions is met:</p>
+<ul>
+<li><strong>Expiry</strong>:<ul>
+<li>before a PID presentation (step 017): <em>pp_pid_credential</em> is expired (as it may not be presented in time to be evaluated as valid by the Relying Party)</li>
+<li>after a PID presentation (step 043): <em>pp_pid_credential</em> expires within <code>10 days</code> (to avoid a time-consuming refresh before the next PID presentation, while a hidden refresh afterwards will not be noticed by the user)</li>
+</ul>
+</li>
+<li><strong>Exhaustion</strong>:<ul>
+<li>before a PID presentation (step 017): remaining count of <em>pp_pid_credential</em> of the requested format is <code>0</code></li>
+<li>after a PID presentation (step 043): remaining count of <em>pp_pid_credential</em> of either format is <code>1</code> or fewer</li>
+</ul>
+</li>
+<li><strong>Revocation</strong>: before or after a PID presentation, the WI has found a <em>pp_pid_credential</em> of the batch revoked</li>
+</ul>
+<p>The <em>user_rwsca_pin</em> should only be entered once by the user and the WI should utilize the <em>rwsca_pin_session_token</em> for the subsequent operations. If a re-issuance fails or is refused, the WI keeps the PID it already holds and retries after an appropriate delay (RO_PID_45).</p></li></ul>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden="">
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"></path></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      Copyright © 2026 MAI-DGCTI <br>Licensed under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>
+    </div>
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["content.code.copy", "content.action.view", "navigation.expand", "navigation.indexes", "navigation.instant", "navigation.instant.prefetch", "navigation.path", "navigation.sections", "navigation.top", "navigation.tracking", "search.highlight", "search.suggest", "toc.follow", "toc.integrate"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"provider": "mike"}}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+        <script src="../../assets/mkdocs_puml/puml.js"></script>
+      
+        <script src="../../assets/external/unpkg.com/mermaid@11/dist/mermaid.min.js"></script>
+      
+    
+  
+<script id="init-glightbox">document.querySelectorAll('.glightbox').forEach(function(element) {
+    try {
+        var img = element.querySelector('img');
+        if (img) {
+            const imageSrc = img.dataset.src || img.src;
+            if (imageSrc) {
+                element.setAttribute('href', imageSrc);
+            } else {
+                console.log('No img element with src or data-src attribute found');
+            }
+        } else {
+            console.log('No img element found');
+        }
+    } catch (error) {
+        console.log('Error:', error);
+    }
+});
+const lightbox = GLightbox({"touchNavigation": true, "loop": false, "zoomable": true, "draggable": true, "openEffect": "zoom", "closeEffect": "zoom", "slideEffect": "slide"});
+document$.subscribe(()=>{ lightbox.reload(); });
+</script></body></html>

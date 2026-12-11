@@ -1,0 +1,2302 @@
+<!DOCTYPE html><html lang="en" class="no-js"><head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+      
+      
+      
+        <link rel="prev" href="12-wallet-dashboard.html">
+      
+      
+        <link rel="next" href="14-wallet-deletion.html">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+    
+    
+      
+        <title>3.1.3 Wallet Revocation - RO Wallet: Architecture Documentation</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+        <script src="../../assets/external/unpkg.com/iframe-worker/shim.js"></script>
+      
+    
+    
+      
+        
+        
+        
+        <link rel="stylesheet" href="../../assets/external/fonts.googleapis.com/css.49ea35f2.css">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../stylesheets/extra.css">
+    
+      <link rel="stylesheet" href="../../assets/mkdocs_puml/puml.css">
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  <link href="../../assets/stylesheets/glightbox.min.css" rel="stylesheet"><script src="../../assets/javascripts/glightbox.min.js"></script><style id="glightbox-style">
+            html.glightbox-open { overflow: initial; height: 100%; }
+            .gslide-title { margin-top: 0px; user-select: text; }
+            .gslide-desc { color: #666; user-select: text; }
+            .gslide-image img { background: white; }
+            .gscrollbar-fixer { padding-right: 15px; }
+            .gdesc-inner { font-size: 0.75rem; }
+            body[data-md-color-scheme="slate"] .gdesc-inner { background: var(--md-default-bg-color); }
+            body[data-md-color-scheme="slate"] .gslide-title { color: var(--md-default-fg-color); }
+            body[data-md-color-scheme="slate"] .gslide-desc { color: var(--md-default-fg-color); }
+        </style></head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#313-wallet-revocation" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+      <div data-md-color-scheme="default" data-md-component="outdated" hidden="">
+        
+      </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="RO Wallet: Architecture Documentation" class="md-header__button md-logo" aria-label="RO Wallet: Architecture Documentation" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"></path></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"></path></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            RO Wallet: Architecture Documentation
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              3.1.3 Wallet Revocation
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo" aria-label="Switch to dark mode" type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden="">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"></path></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo" aria-label="Switch to light mode" type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden="">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"></path></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"></path></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required="">
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"></path></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"></path></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"></path></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix="">
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/Ministerul-Afacerilor-Interne/rowallet-documentation" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"></path></svg>
+  </div>
+  <div class="md-source__repository">
+    rowallet-documentation
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation">
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+  
+
+<nav class="md-nav md-nav--primary md-nav--integrated" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="RO Wallet: Architecture Documentation" class="md-nav__button md-logo" aria-label="RO Wallet: Architecture Documentation" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"></path></svg>
+
+    </a>
+    RO Wallet: Architecture Documentation
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/Ministerul-Afacerilor-Interne/rowallet-documentation" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"></path></svg>
+  </div>
+  <div class="md-source__repository">
+    rowallet-documentation
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix="">
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_1">
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../index.html" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_1" id="__nav_1_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_1_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_1">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Home
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../table-of-content.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Table of Content
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../release-notes-ro.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Release Notes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../attribution.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Attribution and Sources
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../01-scope/01-scope.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1. Scope
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_3">
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2. Architecture
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    2. Architecture
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../02-architecture/01-decomposition.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2.1 Decomposition
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../02-architecture/02-data-register.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2.2 Data Register
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../02-architecture/03-cryptography.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2.3 Cryptography
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../02-architecture/04-communication-channels.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2.4 Communication Channels
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../02-architecture/05-mobile-devices.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2.5 Mobile Devices
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" checked="">
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3. Data Flows
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    3. Data Flows
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_1" checked="">
+        
+          
+          <label class="md-nav__link" for="__nav_4_1" id="__nav_4_1_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3.1. Wallet Lifecycle
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_1_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_4_1">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    3.1. Wallet Lifecycle
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="11-wallet-activation.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3.1.1 Wallet Activation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="12-wallet-dashboard.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3.1.2 Wallet Dashboard
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3.1.3 Wallet Revocation
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="13-wallet-revocation.html" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3.1.3 Wallet Revocation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix="">
+      
+        <li class="md-nav__item">
+  <a href="#wallet-revocation-by-the-user" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Wallet Revocation by the User
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Wallet Revocation by the User">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#revocation-code" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Revocation code
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#revocation-setup" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Revocation Setup
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#wallet-revocation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Wallet Revocation
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#wallet-revocation-by-the-mdvm" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Wallet Revocation by the MDVM
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#wallet-revocation-by-the-wallet-provider" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Wallet Revocation by the Wallet Provider
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Wallet Revocation by the Wallet Provider">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#revocation-chaining" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Revocation Chaining
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#wallet-instance-self-locking" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Wallet Instance Self-locking
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#revocation-propagation-between-backends" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Revocation Propagation between Backends
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="14-wallet-deletion.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3.1.4 Wallet Deletion
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_4_2">
+        
+          
+          <label class="md-nav__link" for="__nav_4_2" id="__nav_4_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3.2. PID Lifecycle
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    3.2. PID Lifecycle
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="21-pid-issuance.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3.2.1 PID Issuance
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="22-remote-pid-presentation.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3.2.2 Remote PID Presentation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="23-pid-deletion.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3.2.3 PID Deletion
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_4_3">
+        
+          
+          <label class="md-nav__link" for="__nav_4_3" id="__nav_4_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3.3. EAA Lifecycle
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    3.3. EAA Lifecycle
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="31-eaa-issuance.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3.3.1 EAA Issuance
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="32-remote-eaa-presentation.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3.3.2 Remote EAA Presentation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="33-eaa-deletion.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3.3.3 EAA Deletion
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../04-wallet-provider-backend/01-wallet-provider-backend.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4. Wallet Provider Backend
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../05-remote-wsca/01-remote-wsca.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    5. Remote WSCA
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_7">
+        
+          
+          <label class="md-nav__link" for="__nav_7" id="__nav_7_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6. MDVM
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    6. MDVM
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../06-mdvm/01-mdvm-concept.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6.1 MDVM Concept
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../06-mdvm/02-mdvm-flows.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6.2 MDVM Flows
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../06-mdvm/02-mdvm-android.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6.2.1 MDVM Flow for Android
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../06-mdvm/02-mdvm-ios.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6.2.2 MDVM Flow for iOS
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../07-push-notification-service/01-push-notification-service.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    7. Push Notification Service
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../08-message-queue/01-message-queue.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    8. Message Queue
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_10">
+        
+          
+          <label class="md-nav__link" for="__nav_10" id="__nav_10_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    9. UI/UX
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_10_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_10">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    9. UI/UX
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../09-ui-ux/02-userflow-diagrams.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    9.1 User Flow Diagrams
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../09-ui-ux/03-details-on-a11y.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    9.2 Accessibility
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_11">
+        
+          
+          <label class="md-nav__link" for="__nav_11" id="__nav_11_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Appendix
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_11_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_11">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Appendix
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../appendix/eidFlow.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    A.1 eID Flow
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+                
+
+
+
+
+  <nav class="md-path" aria-label="Navigation">
+    <ol class="md-path__list">
+      
+      
+        
+  
+  
+    
+    
+      
+  
+  
+    
+    
+      <li class="md-path__item">
+        <a href="11-wallet-activation.html" class="md-path__link">
+          
+  <span class="md-ellipsis">
+    3. Data Flows
+  </span>
+
+        </a>
+      </li>
+    
+  
+
+    
+  
+
+      
+        
+  
+  
+    
+    
+      <li class="md-path__item">
+        <a href="11-wallet-activation.html" class="md-path__link">
+          
+  <span class="md-ellipsis">
+    3.1. Wallet Lifecycle
+  </span>
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ol>
+  </nav>
+
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+    
+      
+    
+    <a href="https://github.com/Ministerul-Afacerilor-Interne/rowallet-documentation/raw/main/doc/architecture-concept/03-data-flows/13-wallet-revocation.md" title="View source of this page" class="md-content__button md-icon">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M17 18c.56 0 1 .44 1 1s-.44 1-1 1-1-.44-1-1 .44-1 1-1m0-3c-2.73 0-5.06 1.66-6 4 .94 2.34 3.27 4 6 4s5.06-1.66 6-4c-.94-2.34-3.27-4-6-4m0 6.5a2.5 2.5 0 0 1-2.5-2.5 2.5 2.5 0 0 1 2.5-2.5 2.5 2.5 0 0 1 2.5 2.5 2.5 2.5 0 0 1-2.5 2.5M9.27 20H6V4h7v5h5v4.07c.7.08 1.36.25 2 .49V8l-6-6H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h4.5a8.2 8.2 0 0 1-1.23-2"></path></svg>
+    </a>
+  
+
+
+<h1 id="313-wallet-revocation">3.1.3  Wallet Revocation<a class="headerlink" href="#313-wallet-revocation" title="Permanent link">¶</a></h1>
+<!-- RO modification: RO decision on the scope of revocation added; the revocation code is stored by clipboard or share sheet instead of PDF and password manager, both revocation flows adapted (steps renumbered); colour macro `$DEWallet` renamed to `$default`. -->
+
+<p>The revocation of a Wallet Instance may happen for various reasons:</p>
+<ul>
+<li>the user revokes its Wallet Instance, e.g. because it lost its device</li>
+<li>the MDVM revokes a Wallet Instance due to security reasons of the device or wallet app</li>
+<li>the Wallet Provider revokes the RWSCA due to security reasons</li>
+</ul>
+<p>The RO Wallet takes over this revocation, including the <a href="#revocation-code">revocation code</a> for a lost or stolen device. A change of the PID data, e.g. of the name, does not trigger a revocation: the existing PID becomes outdated but stays valid, and it is left to the user to request a new PID.</p>
+<h2 id="wallet-revocation-by-the-user">Wallet Revocation by the User<a class="headerlink" href="#wallet-revocation-by-the-user" title="Permanent link">¶</a></h2>
+<p>A common use case for revocation of the Wallet Instance is that the user has lost its device and wants to prevent any mis-use. A loss of the user's device alone is not a security problem, as the <a href="11-wallet-activation.html#platform-authenticator">platform authentication</a> protects the unlocking of the wallet app and the <a href="../05-remote-wsca/01-remote-wsca.html#55-rwsca-pin">Remote WSCA PIN</a> additionally protects the PID. However, the user must have additional means to prevent the mis-use of the wallet and its contained credentials, in case the platform authentication and/or RWSCA-PIN are leaked or known by adversaries.</p>
+<p>For these reasons, a revocation mechanism is established between the user and the Wallet Provider Backend (WPB) during wallet activation. The revocation mechanism must be independent from the Wallet Instance ("out-of-band"), as it is assumed that the user has no access to its device. The setup of the wallet revocation mechanism takes place during the <a href="11-wallet-activation.html">Wallet Activation</a>. The WPB stores the information for out-of-band authentication of the user in its WPB account database. The available revocation mechanisms are:</p>
+<ul>
+<li><a href="#revocation-code">revocation code</a></li>
+</ul>
+<p>The Wallet Provider Backend (WPB) provides a website, where the user can authenticate with the revocation mechanism established during wallet activation. The WPB tries to verify and associate the authentication to a specific Wallet Instance in its WPB account database. If the WPB successfully matches the incoming revocation request to a Wallet Instance, it takes the following actions:</p>
+<ul>
+<li>signaling to the Wallet Instance to <a href="#wallet-instance-self-locking">self-lock</a> and delete all local data</li>
+<li>signaling to the PID/EAA Providers by setting the status of the <a href="../04-wallet-provider-backend/01-wallet-provider-backend.html#45-wallet-instance-attestation">Wallet Instance Attestation</a> to revoked that will trigger the <a href="#revocation-chaining">revocation chaining</a>.</li>
+<li>signaling to the other backends (MDVM and RWSCA) to mark the Wallet Instance as revoked as well, see <a href="#revocation-propagation-between-backends">revocation propagation between backends</a>.</li>
+</ul>
+<h3 id="revocation-code">Revocation code<a class="headerlink" href="#revocation-code" title="Permanent link">¶</a></h3>
+<p>For the revocation code mechanism the WPB generates a random secret (<em>wpb_wi_revocation_secret</em>) with sufficient entropy during <a href="11-wallet-activation.html">wallet activation</a>. The WPB stores the hash of <em>wpb_wi_revocation_secret</em> in the WPB account database. Storing the hash ensures that potential database leaks do not allow to revoke arbitrary Wallet Instances. The WPB uses the raw <em>wpb_wi_revocation_secret</em> and encodes it as a single string using <a href="https://en.bitcoin.it/wiki/BIP_0173">Bech32</a>. Bech32 encoding combines base32 encoding (with a good tradeoff between size and user convenience to avoid similar characters) and BCH error detection/correction (in case users need to type the revocation code manually). The resulting revocation code <em>wpb_wi_revocation_code</em> is returned to the WI. An example for the Bech32-encoded <em>wpb_wi_revocation_code</em>:
+</p><div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>rev1hg6cezmwhl00pk54ysfaggpx5ys44ks9
+</code></pre></div><p></p>
+<p>In the user interface, the revocation code is called the blocking key ("cheie de blocare"). The user is instructed about the revocation mechanism and the website for wallet revocation. The WI offers the user different options to store the code:</p>
+<ul>
+<li>copy the code to the clipboard</li>
+<li>share the code through the share sheet of the mobile operating system, e.g. to a messenger, e-mail, notes app or password manager</li>
+</ul>
+<p>If the user wants to revoke the WI, it has to open the WPB's revocation website. The user is once more explained the consequences of wallet revocation. The website contains a single text input form for the Bech32-encoded <em>wpb_wi_revocation_code</em>, where the user types or pastes the code from the place where it stored it.</p>
+<p>The WPB will decode the <em>wpb_wi_revocation_code</em>, identify the account by <em>wpb_wi_id</em> and verify the revocation request by <em>wpb_wi_revocation_secret</em> and proceed to take actions to revoke the WI.</p>
+<p>The user's revocation code is created during wallet activation. It can not be changed, but the user may go to the settings to view the revocation code again. Later iterations of the WI may allow to renew the revocation code, but is currently not supported.</p>
+<h3 id="revocation-setup">Revocation Setup<a class="headerlink" href="#revocation-setup" title="Permanent link">¶</a></h3>
+<p>The following section describes the flow for the setup of user-initiated wallet revocation using the revocation code.</p>
+<div class="puml-container"><div class="puml light" style="display: block"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" contentstyletype="text/css" data-diagram-type="SEQUENCE" height="511px" preserveAspectRatio="xMidYMid meet" style="width:676px;height:511px;background:#FFFFFF;" version="1.1" viewBox="0 0 676 511" width="676px" zoomAndPan="magnify" class="diagram"><title>Wallet Revocation Setup</title><defs></defs><g><text fill="#000000" font-family="sans-serif" font-size="14" font-weight="bold" lengthAdjust="spacing" textLength="194.5234" x="240.0911" y="27.9951">Wallet Revocation Setup</text><rect fill="none" height="221" style="stroke:#000000;stroke-width:1.5;" width="549.1938" x="10" y="238.5234"></rect><g><title>User</title><rect fill="#000000" fill-opacity="0.00000" height="402.9297" width="8" x="38.9551" y="73.5938"></rect><line style="stroke:#181818;stroke-width:0.5;stroke-dasharray:5,5;" x1="42" x2="42" y1="73.5938" y2="476.5234"></line></g><g><title>Wallet Instance . App .WI.</title><rect fill="#000000" fill-opacity="0.00000" height="402.9297" width="8" x="296.7593" y="73.5938"></rect><line style="stroke:#181818;stroke-width:0.5;stroke-dasharray:5,5;" x1="300.4517" x2="300.4517" y1="73.5938" y2="476.5234"></line></g><g><title>Wallet Provider Backend .WPB.</title><rect fill="#000000" fill-opacity="0.00000" height="402.9297" width="8" x="550.1938" y="73.5938"></rect><line style="stroke:#181818;stroke-width:0.5;stroke-dasharray:5,5;" x1="553.6821" x2="553.6821" y1="73.5938" y2="476.5234"></line></g><g class="participant participant-head" data-participant="user"><rect fill="#E2E2F0" height="30.2969" rx="2.5" ry="2.5" style="stroke:#181818;stroke-width:0.5;" width="45.9102" x="20" y="42.2969"></rect><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="31.9102" x="27" y="62.292">User</text></g><g class="participant participant-tail" data-participant="user"><rect fill="#E2E2F0" height="30.2969" rx="2.5" ry="2.5" style="stroke:#181818;stroke-width:0.5;" width="45.9102" x="20" y="475.5234"></rect><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="31.9102" x="27" y="495.5186">User</text></g><g class="participant participant-head" data-participant="wi"><rect fill="#E2E2F0" height="30.2969" rx="2.5" ry="2.5" style="stroke:#181818;stroke-width:0.5;" width="196.6152" x="202.4517" y="42.2969"></rect><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="182.6152" x="209.4517" y="62.292">Wallet Instance / App (WI)</text></g><g class="participant participant-tail" data-participant="wi"><rect fill="#E2E2F0" height="30.2969" rx="2.5" ry="2.5" style="stroke:#181818;stroke-width:0.5;" width="196.6152" x="202.4517" y="475.5234"></rect><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="182.6152" x="209.4517" y="495.5186">Wallet Instance / App (WI)</text></g><g class="participant participant-head" data-participant="wpb"><rect fill="#E2E2F0" height="30.2969" rx="2.5" ry="2.5" style="stroke:#181818;stroke-width:0.5;" width="233.0234" x="437.6821" y="42.2969"></rect><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="219.0234" x="444.6821" y="62.292">Wallet Provider Backend (WPB)</text></g><g class="participant participant-tail" data-participant="wpb"><rect fill="#E2E2F0" height="30.2969" rx="2.5" ry="2.5" style="stroke:#181818;stroke-width:0.5;" width="233.0234" x="437.6821" y="475.5234"></rect><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="219.0234" x="444.6821" y="495.5186">Wallet Provider Backend (WPB)</text></g><g class="message" data-participant-1="wi" data-participant-2="wpb"><polygon fill="#181818" points="311.7593,115.8594,301.7593,119.8594,311.7593,123.8594,307.7593,119.8594" style="stroke:#181818;stroke-width:1;"></polygon><polygon fill="#181818" points="542.1938,115.8594,552.1938,119.8594,542.1938,123.8594,546.1938,119.8594" style="stroke:#181818;stroke-width:1;"></polygon><line style="stroke:#181818;stroke-width:1;" x1="305.7593" x2="548.1938" y1="119.8594" y2="119.8594"></line><text fill="#0000FF" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacing" textLength="39.019" x="318.2583" y="107.2271">(001)</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="41.1392" x="361.2773" y="99.6606">Wallet</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="402.4165" y="99.6606">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="78.9775" x="406.5488" y="99.6606">Registration</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="485.5264" y="99.6606">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="47.0361" x="489.6587" y="99.6606">returns</text><text fill="#000000" font-family="sans-serif" font-size="13" font-style="italic" lengthAdjust="spacing" textLength="161.2368" x="368.3677" y="114.7935">wpb_wi_revocation_code</text></g><g class="message" data-participant-1="wi" data-participant-2="user"><polygon fill="#181818" points="53.9551,160.125,43.9551,164.125,53.9551,168.125,49.9551,164.125" style="stroke:#181818;stroke-width:1;"></polygon><line style="stroke:#181818;stroke-width:1;" x1="47.9551" x2="299.7593" y1="164.125" y2="164.125"></line><text fill="#000000" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacing" textLength="39.019" x="54.9551" y="151.4927">(002)</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="33.5981" x="97.9741" y="143.9263">show</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="131.5723" y="143.9263">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="131.0474" x="135.7046" y="143.9263">introduction/options</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="266.752" y="143.9263">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="17.875" x="270.8843" y="143.9263">for</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="38.9175" x="137.3391" y="159.0591">wallet</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="176.2566" y="159.0591">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="69.0054" x="180.3889" y="159.0591">revocation</text></g><g class="message" data-participant-1="wi" data-participant-2="user"><polygon fill="#181818" points="53.9551,219.5234,43.9551,223.5234,53.9551,227.5234,49.9551,223.5234" style="stroke:#181818;stroke-width:1;"></polygon><polygon fill="#181818" points="288.7593,219.5234,298.7593,223.5234,288.7593,227.5234,292.7593,223.5234" style="stroke:#181818;stroke-width:1;"></polygon><line style="stroke:#181818;stroke-width:1;" x1="47.9551" x2="294.7593" y1="223.5234" y2="223.5234"></line><text fill="#000000" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacing" textLength="39.019" x="65.1082" y="203.3247">(003)</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="30.4497" x="108.1272" y="188.1919">offer</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="138.5769" y="188.1919">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="24.4575" x="142.7092" y="188.1919">and</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="167.1667" y="188.1919">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="38.1113" x="171.2991" y="188.1919">chose</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="209.4104" y="188.1919">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="47.8804" x="213.5427" y="188.1919">options</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="261.4231" y="188.1919">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="13.0508" x="265.5554" y="188.1919">to</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="31.0464" x="137.7454" y="203.3247">copy</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="168.7917" y="203.3247">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="13.2983" x="172.9241" y="203.3247">or</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="186.2224" y="203.3247">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="33.1665" x="190.3547" y="203.3247">store</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="223.5212" y="203.3247">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="21.3345" x="227.6536" y="203.3247">the</text><text fill="#000000" font-family="sans-serif" font-size="13" font-style="italic" lengthAdjust="spacing" textLength="161.2368" x="112.7483" y="218.4575">wpb_wi_revocation_code</text></g><path d="M10,238.5234 L74.4429,238.5234 L74.4429,245.6563 L64.4429,255.6563 L10,255.6563 L10,238.5234" fill="#EEEEEE" style="stroke:#000000;stroke-width:1.5;"></path><rect fill="none" height="221" style="stroke:#000000;stroke-width:1.5;" width="549.1938" x="10" y="238.5234"></rect><text fill="#000000" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacing" textLength="19.4429" x="25" y="251.5903">alt</text><text fill="#000000" font-family="sans-serif" font-size="11" font-weight="bold" lengthAdjust="spacing" textLength="68.1431" x="89.4429" y="250.7339">[clipboard]</text><g class="message" data-participant-1="wi" data-participant-2="wi"><line style="stroke:#181818;stroke-width:1;" x1="300.7593" x2="342.7593" y1="291.9219" y2="291.9219"></line><line style="stroke:#181818;stroke-width:1;" x1="342.7593" x2="342.7593" y1="291.9219" y2="304.9219"></line><line style="stroke:#181818;stroke-width:1;" x1="301.7593" x2="342.7593" y1="304.9219" y2="304.9219"></line><polygon fill="#181818" points="311.7593,300.9219,301.7593,304.9219,311.7593,308.9219,307.7593,304.9219" style="stroke:#181818;stroke-width:1;"></polygon><text fill="#000000" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacing" textLength="39.019" x="307.7593" y="279.2896">(004)</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="31.0464" x="350.7783" y="271.7231">copy</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="381.8247" y="271.7231">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" font-style="italic" lengthAdjust="spacing" textLength="161.2368" x="385.957" y="271.7231">wpb_wi_revocation_code</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="13.0508" x="362.0454" y="286.856">to</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="375.0962" y="286.856">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="21.3345" x="379.2285" y="286.856">the</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="400.563" y="286.856">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="44.0908" x="404.6953" y="286.856">mobile</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="448.7861" y="286.856">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="18.4844" x="452.9185" y="286.856">OS</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="471.4028" y="286.856">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="60.3916" x="475.5352" y="286.856">clipboard</text></g><line style="stroke:#000000;stroke-width:1;stroke-dasharray:2,2;" x1="10" x2="559.1938" y1="313.9219" y2="313.9219"></line><text fill="#000000" font-family="sans-serif" font-size="11" font-weight="bold" lengthAdjust="spacing" textLength="44.7412" x="15" y="324.1323">[share]</text><g class="message" data-participant-1="wi" data-participant-2="wi"><line style="stroke:#181818;stroke-width:1;" x1="300.7593" x2="342.7593" y1="379.125" y2="379.125"></line><line style="stroke:#181818;stroke-width:1;" x1="342.7593" x2="342.7593" y1="379.125" y2="392.125"></line><line style="stroke:#181818;stroke-width:1;" x1="301.7593" x2="342.7593" y1="392.125" y2="392.125"></line><polygon fill="#181818" points="311.7593,388.125,301.7593,392.125,311.7593,396.125,307.7593,392.125" style="stroke:#181818;stroke-width:1;"></polygon><text fill="#000000" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacing" textLength="39.019" x="307.7593" y="358.9263">(005)</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="58.7412" x="353.9077" y="343.7935">compose</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="412.6489" y="343.7935">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="7.9663" x="416.7813" y="343.7935">a</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="424.7476" y="343.7935">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="25.8857" x="428.8799" y="343.7935">text</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="454.7656" y="343.7935">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="27.5806" x="458.8979" y="343.7935">with</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="486.4785" y="343.7935">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="21.3345" x="490.6108" y="343.7935">the</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="511.9453" y="343.7935">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="25.7905" x="516.0776" y="343.7935">URL</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="12.5303" x="350.7783" y="358.9263">of</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="363.3086" y="358.9263">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="21.3345" x="367.4409" y="358.9263">the</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="388.7754" y="358.9263">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="69.0054" x="392.9077" y="358.9263">revocation</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="461.9131" y="358.9263">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="50.3623" x="466.0454" y="358.9263">website</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="516.4077" y="358.9263">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="24.4575" x="520.54" y="358.9263">and</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="21.3345" x="354.5361" y="374.0591">the</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="375.8706" y="374.0591">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" font-style="italic" lengthAdjust="spacing" textLength="161.2368" x="380.0029" y="374.0591">wpb_wi_revocation_code</text></g><g class="message" data-participant-1="wi" data-participant-2="user"><polygon fill="#181818" points="53.9551,447.5234,43.9551,451.5234,53.9551,455.5234,49.9551,451.5234" style="stroke:#181818;stroke-width:1;"></polygon><line style="stroke:#181818;stroke-width:1;" x1="47.9551" x2="299.7593" y1="451.5234" y2="451.5234"></line><text fill="#000000" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacing" textLength="39.019" x="55.1201" y="431.3247">(006)</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="32.4429" x="103.0015" y="416.1919">open</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="135.4443" y="416.1919">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="21.3345" x="139.5767" y="416.1919">the</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="160.9111" y="416.1919">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="36.3213" x="165.0435" y="416.1919">share</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="201.3647" y="416.1919">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="36.1055" x="205.4971" y="416.1919">sheet</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="241.6025" y="416.1919">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="12.5303" x="245.7349" y="416.1919">of</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="258.2651" y="416.1919">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="21.3345" x="262.3975" y="416.1919">the</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="44.0908" x="98.1392" y="431.3247">mobile</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="142.23" y="431.3247">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="18.4844" x="146.3623" y="431.3247">OS</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="164.8467" y="431.3247">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="13.0508" x="168.979" y="431.3247">to</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="182.0298" y="431.3247">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="29.7642" x="186.1621" y="431.3247">pass</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="215.9263" y="431.3247">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="21.3345" x="220.0586" y="431.3247">the</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="241.3931" y="431.3247">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="25.8857" x="245.5254" y="431.3247">text</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="271.4111" y="431.3247">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="13.0508" x="275.5435" y="431.3247">to</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="16.2056" x="106.7053" y="446.4575">an</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="122.9109" y="446.4575">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="24.4702" x="127.0432" y="446.4575">app</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="151.5134" y="446.4575">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="46.3506" x="155.6458" y="446.4575">chosen</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="201.9963" y="446.4575">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="15.9453" x="206.1287" y="446.4575">by</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="222.074" y="446.4575">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="21.3345" x="226.2063" y="446.4575">the</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="247.5408" y="446.4575">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="28.355" x="251.6731" y="446.4575">user</text></g></g></svg></div></div>
+
+<p>The following table describes the steps of the sequence diagram in more detail:</p>
+<table>
+<thead>
+<tr>
+<th>No</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>001</td>
+<td>The <em>wpb_wi_revocation_code</em> is generated by the WPB and returned to the WI during <a href="../04-wallet-provider-backend/01-wallet-provider-backend.html#421-create-account">Wallet Registration</a> (see Steps 011 - 014 of the Create Account operation). The <a href="#revocation-code">revocation code</a> section describes its generation and encoding in more detail.</td>
+</tr>
+<tr>
+<td>002</td>
+<td>The WI shows the user an introduction to the wallet revocation mechanism and the options to store the <em>wpb_wi_revocation_code</em>.</td>
+</tr>
+<tr>
+<td>003</td>
+<td>The WI offers multiple options to the user to store the <em>wpb_wi_revocation_code</em>. This includes:<ul><li>copying the information to the Android/iOS clipboard</li><li>sharing the information through the Android/iOS share sheet</li></ul> The WI should only let the user proceed the wallet activation (app onboarding), if it clicked at least one of these options (yet the WI does not validate if the user actually stored the revocation code).</td>
+</tr>
+<tr>
+<td>004</td>
+<td>The first option is to store the <em>wpb_wi_revocation_code</em> to the clipboard of the mobile operating system. iOS implementations must use <a href="https://developer.apple.com/documentation/uikit/uipasteboard">UIPasteBoard</a> with <code>localOnly</code> and <code>expirationDate</code> of 60 seconds. Android implementations must follow the <a href="https://developer.android.com/privacy-and-security/risks/secure-clipboard-handling">secure clipboard handling</a> using <code>ClipDescription.EXTRA_IS_SENSITIVE</code>, the data is flushed automatically after some time. The text copied to the clipboard gives a brief introduction and also provide the URL to the revocation website. The <em>wpb_wi_revocation_code</em> should also be visible, so users may take a screenshot instead.</td>
+</tr>
+<tr>
+<td>005 - 006</td>
+<td>The WI composes a text that gives a brief introduction to the wallet revocation scenario and provides the URL of the revocation website and the <em>wpb_wi_revocation_code</em>. The WI passes the text to the share sheet of the mobile operating system (<a href="https://developer.android.com/training/sharing/send"><code>ACTION_SEND</code></a> on Android, <a href="https://developer.apple.com/documentation/swiftui/sharelink">ShareLink</a> on iOS), where the user chooses the target app.</td>
+</tr>
+</tbody>
+</table>
+<!-- RO modification: the PDF and password manager options are replaced by the share sheet; steps renumbered. -->
+
+<h3 id="wallet-revocation">Wallet Revocation<a class="headerlink" href="#wallet-revocation" title="Permanent link">¶</a></h3>
+<p>The following section describes the flow for the wallet revocation initiated by the user. The flow ends with the publication of a revocation event to the revocation queue. The revocation operations that the backends execute upon fetching the event are described as dedicated Revoke Account operations of the <a href="../04-wallet-provider-backend/01-wallet-provider-backend.html#424-revoke-account">WPB</a>, the <a href="../06-mdvm/02-mdvm-flows.html#623-revoke-account">MDVM</a> and the <a href="../05-remote-wsca/01-remote-wsca.html#524-revoke-account">RWSCA</a>.</p>
+<div class="puml-container"><div class="puml light" style="display: block"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" contentstyletype="text/css" data-diagram-type="SEQUENCE" height="663px" preserveAspectRatio="xMidYMid meet" style="width:1207px;height:663px;background:#FFFFFF;" version="1.1" viewBox="0 0 1207 663" width="1207px" zoomAndPan="magnify" class="diagram"><title>Wallet Revocation</title><defs></defs><g><text fill="#000000" font-family="sans-serif" font-size="14" font-weight="bold" lengthAdjust="spacing" textLength="143.3906" x="530.6064" y="27.9951">Wallet Revocation</text><g><title>User</title><rect fill="#000000" fill-opacity="0.00000" height="522.1875" width="8" x="23.9551" y="89.8906"></rect><line style="stroke:#181818;stroke-width:0.5;stroke-dasharray:5,5;" x1="27" x2="27" y1="89.8906" y2="612.0781"></line></g><g><title>Wallet Provider Website .</title><rect fill="#000000" fill-opacity="0.00000" height="522.1875" width="8" x="274.4404" y="89.8906"></rect><line style="stroke:#181818;stroke-width:0.5;stroke-dasharray:5,5;" x1="277.8433" x2="277.8433" y1="89.8906" y2="612.0781"></line></g><g><title>Wallet Provider Backend .WPB.</title><rect fill="#000000" fill-opacity="0.00000" height="522.1875" width="8" x="688.4414" y="89.8906"></rect><line style="stroke:#181818;stroke-width:0.5;stroke-dasharray:5,5;" x1="691.9297" x2="691.9297" y1="89.8906" y2="612.0781"></line></g><g><title>WPB account database</title><rect fill="#000000" fill-opacity="0.00000" height="522.1875" width="8" x="967.0659" y="89.8906"></rect><line style="stroke:#181818;stroke-width:0.5;stroke-dasharray:5,5;" x1="970.3301" x2="970.3301" y1="89.8906" y2="612.0781"></line></g><g><title>Message Queue</title><rect fill="#000000" fill-opacity="0.00000" height="522.1875" width="8" x="1130.7026" y="89.8906"></rect><line style="stroke:#181818;stroke-width:0.5;stroke-dasharray:5,5;" x1="1133.8018" x2="1133.8018" y1="89.8906" y2="612.0781"></line></g><g class="participant participant-head" data-participant="user"><rect fill="#E2E2F0" height="30.2969" rx="2.5" ry="2.5" style="stroke:#181818;stroke-width:0.5;" width="45.9102" x="5" y="58.5938"></rect><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="31.9102" x="12" y="78.5889">User</text></g><g class="participant participant-tail" data-participant="user"><rect fill="#E2E2F0" height="30.2969" rx="2.5" ry="2.5" style="stroke:#181818;stroke-width:0.5;" width="45.9102" x="5" y="611.0781"></rect><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="31.9102" x="12" y="631.0732">User</text></g><g class="participant participant-head" data-participant="ws"><rect fill="#E2E2F0" height="46.5938" rx="2.5" ry="2.5" style="stroke:#181818;stroke-width:0.5;" width="191.1943" x="182.8433" y="42.2969"></rect><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="177.1943" x="189.8433" y="62.292">Wallet Provider Website /</text><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="77.7998" x="241.7656" y="78.5889">User Agent</text></g><g class="participant participant-tail" data-participant="ws"><rect fill="#E2E2F0" height="46.5938" rx="2.5" ry="2.5" style="stroke:#181818;stroke-width:0.5;" width="191.1943" x="182.8433" y="611.0781"></rect><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="177.1943" x="189.8433" y="631.0732">Wallet Provider Website /</text><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="77.7998" x="241.7656" y="647.3701">User Agent</text></g><g class="participant participant-head" data-participant="wpb"><rect fill="#E2E2F0" height="30.2969" rx="2.5" ry="2.5" style="stroke:#181818;stroke-width:0.5;" width="233.0234" x="575.9297" y="58.5938"></rect><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="219.0234" x="582.9297" y="78.5889">Wallet Provider Backend (WPB)</text></g><g class="participant participant-tail" data-participant="wpb"><rect fill="#E2E2F0" height="30.2969" rx="2.5" ry="2.5" style="stroke:#181818;stroke-width:0.5;" width="233.0234" x="575.9297" y="611.0781"></rect><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="219.0234" x="582.9297" y="631.0732">Wallet Provider Backend (WPB)</text></g><g class="participant participant-head" data-participant="db"><rect fill="#E2E2F0" height="30.2969" rx="2.5" ry="2.5" style="stroke:#181818;stroke-width:0.5;" width="175.4717" x="883.3301" y="58.5938"></rect><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="161.4717" x="890.3301" y="78.5889">WPB account database</text></g><g class="participant participant-tail" data-participant="db"><rect fill="#E2E2F0" height="30.2969" rx="2.5" ry="2.5" style="stroke:#181818;stroke-width:0.5;" width="175.4717" x="883.3301" y="611.0781"></rect><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="161.4717" x="890.3301" y="631.0732">WPB account database</text></g><g class="participant participant-head" data-participant="mq"><path d="M1073.8018,63.5938 L1195.6035,63.5938 C1200.6035,63.5938 1200.6035,76.7422 1200.6035,76.7422 C1200.6035,76.7422 1200.6035,89.8906 1195.6035,89.8906 L1073.8018,89.8906 C1068.8018,89.8906 1068.8018,76.7422 1068.8018,76.7422 C1068.8018,76.7422 1068.8018,63.5938 1073.8018,63.5938" fill="#E2E2F0" style="stroke:#181818;stroke-width:0.5;"></path><path d="M1195.6035,63.5938 C1190.6035,63.5938 1190.6035,76.7422 1190.6035,76.7422 C1190.6035,89.8906 1195.6035,89.8906 1195.6035,89.8906" fill="none" style="stroke:#181818;stroke-width:0.5;"></path><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="111.8018" x="1073.8018" y="81.5889">Message Queue</text></g><g class="participant participant-tail" data-participant="mq"><path d="M1073.8018,611.0781 L1195.6035,611.0781 C1200.6035,611.0781 1200.6035,624.2266 1200.6035,624.2266 C1200.6035,624.2266 1200.6035,637.375 1195.6035,637.375 L1073.8018,637.375 C1068.8018,637.375 1068.8018,624.2266 1068.8018,624.2266 C1068.8018,624.2266 1068.8018,611.0781 1073.8018,611.0781" fill="#E2E2F0" style="stroke:#181818;stroke-width:0.5;"></path><path d="M1195.6035,611.0781 C1190.6035,611.0781 1190.6035,624.2266 1190.6035,624.2266 C1190.6035,637.375 1195.6035,637.375 1195.6035,637.375" fill="none" style="stroke:#181818;stroke-width:0.5;"></path><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="111.8018" x="1073.8018" y="629.0732">Message Queue</text></g><g class="message" data-participant-1="user" data-participant-2="ws"><polygon fill="#181818" points="266.4404,132.1563,276.4404,136.1563,266.4404,140.1563,270.4404,136.1563" style="stroke:#181818;stroke-width:1;"></polygon><line style="stroke:#181818;stroke-width:1;stroke-dasharray:2,2;" x1="27.9551" x2="272.4404" y1="136.1563" y2="136.1563"></line><text fill="#000000" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacing" textLength="39.019" x="44.8523" y="123.5239">(001)</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="28.355" x="87.8713" y="115.9575">user</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="116.2263" y="115.9575">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="39.2158" x="120.3586" y="115.9575">opens</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="159.5745" y="115.9575">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="21.3345" x="163.7068" y="115.9575">the</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="185.0413" y="115.9575">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="50.3623" x="189.1736" y="115.9575">website</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="239.5359" y="115.9575">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="17.875" x="243.6682" y="115.9575">for</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="38.9175" x="118.6797" y="131.0903">wallet</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="157.5972" y="131.0903">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="69.0054" x="161.7295" y="131.0903">revocation</text></g><g class="message" data-participant-1="user" data-participant-2="ws"><polygon fill="#181818" points="266.4404,176.4219,276.4404,180.4219,266.4404,184.4219,270.4404,180.4219" style="stroke:#181818;stroke-width:1;"></polygon><line style="stroke:#181818;stroke-width:1;stroke-dasharray:2,2;" x1="27.9551" x2="272.4404" y1="180.4219" y2="180.4219"></line><text fill="#000000" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacing" textLength="39.019" x="51.0698" y="167.7896">(002)</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="28.355" x="108.3457" y="160.2231">user</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="136.7007" y="160.2231">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="35.8135" x="140.833" y="160.2231">types</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="176.6465" y="160.2231">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="13.2983" x="180.7788" y="160.2231">or</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="194.0771" y="160.2231">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="42.8594" x="198.2095" y="160.2231">pastes</text><text fill="#000000" font-family="sans-serif" font-size="13" font-style="italic" lengthAdjust="spacing" textLength="161.2368" x="94.0889" y="175.356">wpb_wi_revocation_code</text></g><g class="message" data-participant-1="ws" data-participant-2="ws"><line style="stroke:#181818;stroke-width:1;" x1="278.4404" x2="320.4404" y1="239.8203" y2="239.8203"></line><line style="stroke:#181818;stroke-width:1;" x1="320.4404" x2="320.4404" y1="239.8203" y2="252.8203"></line><line style="stroke:#181818;stroke-width:1;" x1="279.4404" x2="320.4404" y1="252.8203" y2="252.8203"></line><polygon fill="#181818" points="289.4404,248.8203,279.4404,252.8203,289.4404,256.8203,285.4404,252.8203" style="stroke:#181818;stroke-width:1;"></polygon><text fill="#000000" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacing" textLength="39.019" x="285.4404" y="219.6216">(003)</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="38.0605" x="408.1067" y="204.4888">check</text><text fill="#000000" font-family="sans-serif" font-size="13" font-style="italic" lengthAdjust="spacing" textLength="161.2368" x="328.4595" y="219.6216">wpb_wi_revocation_code</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="489.6963" y="219.6216">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="31.9858" x="493.8286" y="219.6216">error</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="61.3945" x="373.5754" y="234.7544">detection</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="434.97" y="234.7544">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="41.5962" x="439.1023" y="234.7544">locally</text></g><g class="message" data-participant-1="ws" data-participant-2="wpb"><polygon fill="#181818" points="289.4404,293.0859,279.4404,297.0859,289.4404,301.0859,285.4404,297.0859" style="stroke:#181818;stroke-width:1;"></polygon><polygon fill="#181818" points="680.4414,293.0859,690.4414,297.0859,680.4414,301.0859,684.4414,297.0859" style="stroke:#181818;stroke-width:1;"></polygon><line style="stroke:#181818;stroke-width:1;" x1="283.4404" x2="686.4414" y1="297.0859" y2="297.0859"></line><text fill="#000000" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacing" textLength="39.019" x="370.0686" y="284.4536">(004)</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="26.4063" x="413.0876" y="276.8872">rate</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="439.4939" y="276.8872">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="48.6992" x="443.6262" y="276.8872">limiting</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="492.3254" y="276.8872">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.3799" x="496.4578" y="276.8872">/</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="500.8376" y="276.8872">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="28.647" x="504.97" y="276.8872">PoW</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="533.6169" y="276.8872">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="63.064" x="537.7493" y="276.8872">challenge</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="10.8926" x="473.6982" y="292.02">+</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="484.5908" y="292.02">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="51.4795" x="488.7231" y="292.02">solution</text></g><g class="message" data-participant-1="ws" data-participant-2="wpb"><polygon fill="#181818" points="680.4414,322.2188,690.4414,326.2188,680.4414,330.2188,684.4414,326.2188" style="stroke:#181818;stroke-width:1;"></polygon><line style="stroke:#181818;stroke-width:1;" x1="278.4404" x2="686.4414" y1="326.2188" y2="326.2188"></line><text fill="#000000" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacing" textLength="39.019" x="290.4404" y="321.1528">(005)</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="180.6733" x="333.4595" y="321.1528">&lt;/wbRevocationEndpoint&gt;(</text><text fill="#000000" font-family="sans-serif" font-size="13" font-style="italic" lengthAdjust="spacing" textLength="161.2368" x="514.1328" y="321.1528">wpb_wi_revocation_code</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="5.0718" x="675.3696" y="321.1528">)</text></g><g class="message" data-participant-1="wpb" data-participant-2="db"><polygon fill="#181818" points="959.0659,457.2813,969.0659,461.2813,959.0659,465.2813,963.0659,461.2813" style="stroke:#181818;stroke-width:1;"></polygon><line style="stroke:#181818;stroke-width:1;" x1="692.4414" x2="965.0659" y1="461.2813" y2="461.2813"></line><text fill="#000000" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacing" textLength="39.019" x="704.4414" y="403.2505">(006)</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="47.6011" x="829.4626" y="350.2856">decode</text><text fill="#000000" font-family="sans-serif" font-size="13" font-style="italic" lengthAdjust="spacing" textLength="161.2368" x="764.0532" y="365.4185">wpb_wi_revocation_code</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="925.29" y="365.4185">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="13.0508" x="929.4224" y="365.4185">to</text><text fill="#000000" font-family="sans-serif" font-size="13" font-style="italic" lengthAdjust="spacing" textLength="170.2441" x="766.075" y="380.5513">wpb_wi_revocation_secret</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="936.3191" y="380.5513">,</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="58.7856" x="823.8704" y="395.6841">calculate</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="36.2896" x="747.4604" y="410.8169">hash(</text><text fill="#000000" font-family="sans-serif" font-size="13" font-style="italic" lengthAdjust="spacing" textLength="170.2441" x="783.75" y="410.8169">wpb_wi_revocation_secret</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="5.0718" x="953.9941" y="410.8169">)</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="24.4575" x="774.0603" y="425.9497">and</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="798.5178" y="425.9497">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="48.2295" x="802.6501" y="425.9497">look-up</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="850.8796" y="425.9497">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="60.271" x="855.012" y="425.9497">database</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="915.283" y="425.9497">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="13.0508" x="919.4153" y="425.9497">to</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="49.0801" x="779.24" y="441.0825">identify</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="828.3201" y="441.0825">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" font-style="italic" lengthAdjust="spacing" textLength="66.2441" x="832.4524" y="441.0825">wpb_wi_id</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="898.6965" y="441.0825">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="24.4575" x="902.8289" y="441.0825">and</text><text fill="#000000" font-family="sans-serif" font-size="13" font-style="italic" lengthAdjust="spacing" textLength="80.3804" x="813.073" y="456.2153">mdvm_wi_id</text></g><g class="message" data-participant-1="wpb" data-participant-2="mq"><polygon fill="#181818" points="1122.7026,501.5469,1132.7026,505.5469,1122.7026,509.5469,1126.7026,505.5469" style="stroke:#181818;stroke-width:1;"></polygon><line style="stroke:#181818;stroke-width:1;" x1="692.4414" x2="1128.7026" y1="505.5469" y2="505.5469"></line><text fill="#000000" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacing" textLength="39.019" x="802.8938" y="492.9146">(007)</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="46.979" x="854.4441" y="485.3481">publish</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="901.4231" y="485.3481">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="69.0054" x="905.5554" y="485.3481">revocation</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="974.5608" y="485.3481">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="37.0259" x="978.6931" y="485.3481">event</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="68.3579" x="845.9128" y="500.481">containing</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="914.2708" y="500.481">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="21.3345" x="918.4031" y="500.481">the</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="939.7375" y="500.481">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" font-style="italic" lengthAdjust="spacing" textLength="80.3804" x="943.8699" y="500.481">mdvm_wi_id</text></g><g class="message" data-participant-1="wpb" data-participant-2="ws"><polygon fill="#181818" points="289.4404,545.8125,279.4404,549.8125,289.4404,553.8125,285.4404,549.8125" style="stroke:#181818;stroke-width:1;"></polygon><line style="stroke:#181818;stroke-width:1;" x1="283.4404" x2="691.4414" y1="549.8125" y2="549.8125"></line><text fill="#000000" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacing" textLength="39.019" x="373.5725" y="537.1802">(008)</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="40.2632" x="416.5916" y="529.6138">return</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="456.8547" y="529.6138">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="50.8511" x="460.9871" y="529.6138">success</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="511.8381" y="529.6138">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="59.3315" x="515.9705" y="529.6138">response</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="575.302" y="529.6138">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="17.875" x="579.4343" y="529.6138">for</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="21.3345" x="432.7971" y="544.7466">the</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="454.1316" y="544.7466">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="69.0054" x="458.2639" y="544.7466">revocation</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="527.2693" y="544.7466">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="49.7021" x="531.4016" y="544.7466">request</text></g><g class="message" data-participant-1="ws" data-participant-2="user"><polygon fill="#181818" points="38.9551,590.0781,28.9551,594.0781,38.9551,598.0781,34.9551,594.0781" style="stroke:#181818;stroke-width:1;"></polygon><line style="stroke:#181818;stroke-width:1;" x1="32.9551" x2="277.4404" y1="594.0781" y2="594.0781"></line><text fill="#000000" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacing" textLength="39.019" x="39.9551" y="581.4458">(009)</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="46.1602" x="100.0271" y="573.8794">display</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="146.1873" y="573.8794">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="82.4053" x="150.3196" y="573.8794">confirmation</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="232.7249" y="573.8794">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="12.5303" x="236.8572" y="573.8794">of</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="67.2788" x="82.9741" y="589.0122">successful</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="150.2529" y="589.0122">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="38.9175" x="154.3853" y="589.0122">wallet</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="193.3027" y="589.0122">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="69.0054" x="197.4351" y="589.0122">revocation</text></g></g></svg></div></div>
+
+<p>The following table describes the steps of the sequence diagram in more detail:</p>
+<table>
+<thead>
+<tr>
+<th>No</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>001 - 002</td>
+<td>The user opens the WPB's revocation website, manually or from the link in the shared text. The user types or pastes the <em>wpb_wi_revocation_code</em> from external storage, such as messenger, e-mail, notes app, password manager or physical notes.</td>
+</tr>
+<tr>
+<td>003</td>
+<td>The browser website locally checks the entered Bech32-encoding of <em>wpb_wi_revocation_code</em> for error detection.</td>
+</tr>
+<tr>
+<td>004</td>
+<td>The WPB's revocation endpoint is public and is therefore protected against automated abuse and application-layer denial-of-service through rate limiting. As the endpoint is unauthenticated, the WPB applies per-IP rate limits and throttles repeated requests. Protections may be added by non-interactive challenges issued by the WPB , e.g. Proof-of-Work (PoW) captcha. These measures protect endpoint availability; they are not required to prevent guessing of the <em>wpb_wi_revocation_code</em>.</td>
+</tr>
+<tr>
+<td>005</td>
+<td>The browser sends a request to the WPB's revocation endpoint containing the <em>wpb_wi_revocation_code</em> and the challenge solution.</td>
+</tr>
+<tr>
+<td>006</td>
+<td>The WPB decodes the <em>wpb_wi_revocation_code</em> to recover the <em>wpb_wi_revocation_secret</em> and calculates its <a href="https://csrc.nist.gov/pubs/fips/180-4/upd1/final">SHA-256</a> hash in the same way as during <a href="../04-wallet-provider-backend/01-wallet-provider-backend.html#421-create-account">wallet registration</a> and performs a look-up against the WPB account database to identify whether the hash matches against a valid <em>wpb_wi_id</em>. If no entry was found, the WPB endpoint returns an error. The WPB also retrieves the <em>mdvm_wi_id</em> stored for the <em>wpb_wi_id</em>, which is used to propagate the revocation to the other backends.</td>
+</tr>
+<tr>
+<td>007</td>
+<td>The WPB publishes a revocation event to the revocation queue. The event contains the <em>mdvm_wi_id</em>, which identifies the Wallet Instance across all backends, see <a href="#revocation-propagation-between-backends">revocation propagation between backends</a> for details. All three backends fetch the event and execute their respective Revoke Account operation (<a href="../04-wallet-provider-backend/01-wallet-provider-backend.html#424-revoke-account">WPB</a>, <a href="../06-mdvm/02-mdvm-flows.html#623-revoke-account">MDVM</a> and <a href="../05-remote-wsca/01-remote-wsca.html#524-revoke-account">RWSCA</a>) to block the account.</td>
+</tr>
+<tr>
+<td>008 - 009</td>
+<td>Once the WPB has verified the revocation request and published the revocation event, it returns a success response to the revocation website, which displays a confirmation of the successful wallet revocation to the user. The revocation operations of the backends are executed asynchronously to this response.</td>
+</tr>
+</tbody>
+</table>
+<!-- RO modification: the PDF and password manager branches are removed; steps renumbered. -->
+
+<h2 id="wallet-revocation-by-the-mdvm">Wallet Revocation by the MDVM<a class="headerlink" href="#wallet-revocation-by-the-mdvm" title="Permanent link">¶</a></h2>
+<p>If the Mobile Device Vulnerability Management (MDVM) determines that revocation actions are required, this can be triggered by two conditions:</p>
+<ol>
+<li>The MDVM identifies a new vulnerability, requiring revocation for all Wallet Instances associated with affected device classes.</li>
+<li>During the renewal of an MDVM token, a security issue is detected for an individual device.</li>
+</ol>
+<p>In both cases, the MDVM identifies the affected Wallet Instances. For device class–based vulnerabilities, this includes all Wallet Instances matching the vulnerable device class. For individual device issues, only the specific affected Wallet Instance is targeted.</p>
+<p>The MDVM marks the affected accounts as revoked by setting their <em>mdvm_wi_state</em> to REVOKED and then requests the execution of revocation actions at the other two backends by publishing revocation events containing the <em>mdvm_wi_id</em> of the affected Wallet Instances to the revocation queue, see <a href="#revocation-propagation-between-backends">revocation propagation between backends</a>. Upon fetching these events, the WPB and the RWSCA execute their respective Revoke Account operations (<a href="../04-wallet-provider-backend/01-wallet-provider-backend.html#424-revoke-account">WPB</a> and <a href="../05-remote-wsca/01-remote-wsca.html#524-revoke-account">RWSCA</a>) to block the accounts.</p>
+<div class="puml-container"><div class="puml light" style="display: block"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" contentstyletype="text/css" data-diagram-type="SEQUENCE" height="507px" preserveAspectRatio="xMidYMid meet" style="width:742px;height:507px;background:#FFFFFF;" version="1.1" viewBox="0 0 742 507" width="742px" zoomAndPan="magnify" class="diagram"><title>Wallet Revocation</title><defs></defs><g><text fill="#000000" font-family="sans-serif" font-size="14" font-weight="bold" lengthAdjust="spacing" textLength="143.3906" x="298.0117" y="27.9951">Wallet Revocation</text><rect fill="none" height="232.8672" style="stroke:#000000;stroke-width:1.5;" width="651.1235" x="10" y="90.5938"></rect><g><title>Wallet Instance . App .WI.</title><rect fill="#000000" fill-opacity="0.00000" height="398.6641" width="8" x="114.3076" y="73.5938"></rect><line style="stroke:#181818;stroke-width:0.5;stroke-dasharray:5,5;" x1="118" x2="118" y1="73.5938" y2="472.2578"></line></g><g><title>Mobile Device Vulnerability Management .MDVM.</title><rect fill="#000000" fill-opacity="0.00000" height="398.6641" width="8" x="403.4941" y="73.5938"></rect><line style="stroke:#181818;stroke-width:0.5;stroke-dasharray:5,5;" x1="406.6152" x2="406.6152" y1="73.5938" y2="472.2578"></line></g><g><title>Message Queue</title><rect fill="#000000" fill-opacity="0.00000" height="398.6641" width="8" x="665.5132" y="73.5938"></rect><line style="stroke:#181818;stroke-width:0.5;stroke-dasharray:5,5;" x1="668.6123" x2="668.6123" y1="73.5938" y2="472.2578"></line></g><g class="participant participant-head" data-participant="wi"><rect fill="#E2E2F0" height="30.2969" rx="2.5" ry="2.5" style="stroke:#181818;stroke-width:0.5;" width="196.6152" x="20" y="42.2969"></rect><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="182.6152" x="27" y="62.292">Wallet Instance / App (WI)</text></g><g class="participant participant-tail" data-participant="wi"><rect fill="#E2E2F0" height="30.2969" rx="2.5" ry="2.5" style="stroke:#181818;stroke-width:0.5;" width="196.6152" x="20" y="471.2578"></rect><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="182.6152" x="27" y="491.2529">Wallet Instance / App (WI)</text></g><g class="participant participant-head" data-participant="mdvm"><rect fill="#E2E2F0" height="30.2969" rx="2.5" ry="2.5" style="stroke:#181818;stroke-width:0.5;" width="361.7578" x="226.6152" y="42.2969"></rect><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="347.7578" x="233.6152" y="62.292">Mobile Device Vulnerability Management (MDVM)</text></g><g class="participant participant-tail" data-participant="mdvm"><rect fill="#E2E2F0" height="30.2969" rx="2.5" ry="2.5" style="stroke:#181818;stroke-width:0.5;" width="361.7578" x="226.6152" y="471.2578"></rect><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="347.7578" x="233.6152" y="491.2529">Mobile Device Vulnerability Management (MDVM)</text></g><g class="participant participant-head" data-participant="mq"><path d="M608.6123,47.2969 L730.4141,47.2969 C735.4141,47.2969 735.4141,60.4453 735.4141,60.4453 C735.4141,60.4453 735.4141,73.5938 730.4141,73.5938 L608.6123,73.5938 C603.6123,73.5938 603.6123,60.4453 603.6123,60.4453 C603.6123,60.4453 603.6123,47.2969 608.6123,47.2969" fill="#E2E2F0" style="stroke:#181818;stroke-width:0.5;"></path><path d="M730.4141,47.2969 C725.4141,47.2969 725.4141,60.4453 725.4141,60.4453 C725.4141,73.5938 730.4141,73.5938 730.4141,73.5938" fill="none" style="stroke:#181818;stroke-width:0.5;"></path><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="111.8018" x="608.6123" y="65.292">Message Queue</text></g><g class="participant participant-tail" data-participant="mq"><path d="M608.6123,471.2578 L730.4141,471.2578 C735.4141,471.2578 735.4141,484.4063 735.4141,484.4063 C735.4141,484.4063 735.4141,497.5547 730.4141,497.5547 L608.6123,497.5547 C603.6123,497.5547 603.6123,484.4063 603.6123,484.4063 C603.6123,484.4063 603.6123,471.2578 608.6123,471.2578" fill="#E2E2F0" style="stroke:#181818;stroke-width:0.5;"></path><path d="M730.4141,471.2578 C725.4141,471.2578 725.4141,484.4063 725.4141,484.4063 C725.4141,497.5547 730.4141,497.5547 730.4141,497.5547" fill="none" style="stroke:#181818;stroke-width:0.5;"></path><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="111.8018" x="608.6123" y="489.2529">Message Queue</text></g><path d="M10,90.5938 L74.4429,90.5938 L74.4429,97.7266 L64.4429,107.7266 L10,107.7266 L10,90.5938" fill="#EEEEEE" style="stroke:#000000;stroke-width:1.5;"></path><rect fill="none" height="232.8672" style="stroke:#000000;stroke-width:1.5;" width="651.1235" x="10" y="90.5938"></rect><text fill="#000000" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacing" textLength="19.4429" x="25" y="103.6606">alt</text><text fill="#000000" font-family="sans-serif" font-size="11" font-weight="bold" lengthAdjust="spacing" textLength="167.3042" x="89.4429" y="102.8042">[device class vulnerability]</text><g class="message" data-participant-1="mdvm" data-participant-2="mdvm"><line style="stroke:#181818;stroke-width:1;" x1="407.4941" x2="449.4941" y1="128.8594" y2="128.8594"></line><line style="stroke:#181818;stroke-width:1;" x1="449.4941" x2="449.4941" y1="128.8594" y2="141.8594"></line><line style="stroke:#181818;stroke-width:1;" x1="408.4941" x2="449.4941" y1="141.8594" y2="141.8594"></line><polygon fill="#181818" points="418.4941,137.8594,408.4941,141.8594,418.4941,145.8594,414.4941,141.8594" style="stroke:#181818;stroke-width:1;"></polygon><text fill="#000000" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacing" textLength="39.019" x="414.4941" y="123.7935">(001)</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="41.5898" x="457.5132" y="123.7935">detect</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="499.103" y="123.7935">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="26.8696" x="503.2354" y="123.7935">new</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="530.105" y="123.7935">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="80.9707" x="534.2373" y="123.7935">vulnerability</text></g><g class="message" data-participant-1="mdvm" data-participant-2="mdvm"><line style="stroke:#181818;stroke-width:1;" x1="407.4941" x2="449.4941" y1="201.2578" y2="201.2578"></line><line style="stroke:#181818;stroke-width:1;" x1="449.4941" x2="449.4941" y1="201.2578" y2="214.2578"></line><line style="stroke:#181818;stroke-width:1;" x1="408.4941" x2="449.4941" y1="214.2578" y2="214.2578"></line><polygon fill="#181818" points="418.4941,210.2578,408.4941,214.2578,418.4941,218.2578,414.4941,214.2578" style="stroke:#181818;stroke-width:1;"></polygon><text fill="#000000" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacing" textLength="39.019" x="414.4941" y="181.0591">(002)</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="43.1133" x="481.2788" y="165.9263">iterate</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="524.3921" y="165.9263">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="51.3652" x="528.5244" y="165.9263">through</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="579.8896" y="165.9263">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="41.3359" x="584.022" y="165.9263">MDVM</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="60.271" x="457.5132" y="181.0591">database</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="517.7842" y="181.0591">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="13.0508" x="521.9165" y="181.0591">to</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="534.9673" y="181.0591">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="30.2402" x="539.0996" y="181.0591">filter</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="569.3398" y="181.0591">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="17.875" x="573.4722" y="181.0591">for</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="591.3472" y="181.0591">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="53.644" x="595.4795" y="181.0591">effected</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="41.1392" x="499.6489" y="196.1919">Wallet</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="540.7881" y="196.1919">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="62.0674" x="544.9204" y="196.1919">Instances</text></g><line style="stroke:#000000;stroke-width:1;stroke-dasharray:2,2;" x1="10" x2="661.1235" y1="223.2578" y2="223.2578"></line><text fill="#000000" font-family="sans-serif" font-size="11" font-weight="bold" lengthAdjust="spacing" textLength="190.9209" x="15" y="233.4683">[indivdual device compromise]</text><g class="message" data-participant-1="wi" data-participant-2="mdvm"><polygon fill="#181818" points="395.4941,254.1953,405.4941,258.1953,395.4941,262.1953,399.4941,258.1953" style="stroke:#181818;stroke-width:1;"></polygon><line style="stroke:#181818;stroke-width:1;" x1="118.3076" x2="401.4941" y1="258.1953" y2="258.1953"></line><text fill="#000000" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacing" textLength="39.019" x="144.1357" y="253.1294">(003)</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="52.1714" x="187.1548" y="253.1294">attempt</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="239.3262" y="253.1294">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="41.3359" x="243.4585" y="253.1294">MDVM</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="284.7944" y="253.1294">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="36.8164" x="288.9268" y="253.1294">token</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="325.7432" y="253.1294">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="51.7905" x="329.8755" y="253.1294">renewal</text></g><g class="message" data-participant-1="mdvm" data-participant-2="mdvm"><line style="stroke:#181818;stroke-width:1;" x1="407.4941" x2="449.4941" y1="302.4609" y2="302.4609"></line><line style="stroke:#181818;stroke-width:1;" x1="449.4941" x2="449.4941" y1="302.4609" y2="315.4609"></line><line style="stroke:#181818;stroke-width:1;" x1="408.4941" x2="449.4941" y1="315.4609" y2="315.4609"></line><polygon fill="#181818" points="418.4941,311.4609,408.4941,315.4609,418.4941,319.4609,414.4941,315.4609" style="stroke:#181818;stroke-width:1;"></polygon><text fill="#000000" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacing" textLength="39.019" x="414.4941" y="289.8286">(004)</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="41.5898" x="457.5132" y="282.2622">detect</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="499.103" y="282.2622">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="59.4775" x="503.2354" y="282.2622">indivdual</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="562.7129" y="282.2622">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="42.7007" x="566.8452" y="282.2622">device</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="80.3613" x="493.3489" y="297.395">compromise</text></g><g class="message" data-participant-1="mdvm" data-participant-2="mdvm"><line style="stroke:#181818;stroke-width:1;" x1="407.4941" x2="449.4941" y1="381.8594" y2="381.8594"></line><line style="stroke:#181818;stroke-width:1;" x1="449.4941" x2="449.4941" y1="381.8594" y2="394.8594"></line><line style="stroke:#181818;stroke-width:1;" x1="408.4941" x2="449.4941" y1="394.8594" y2="394.8594"></line><polygon fill="#181818" points="418.4941,390.8594,408.4941,394.8594,418.4941,398.8594,414.4941,394.8594" style="stroke:#181818;stroke-width:1;"></polygon><text fill="#000000" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacing" textLength="39.019" x="414.4941" y="361.6606">(005)</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="33.5029" x="467.7297" y="346.5278">mark</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="501.2327" y="346.5278">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" font-style="italic" lengthAdjust="spacing" textLength="101.4482" x="505.365" y="346.5278">mdvm_wi_state</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="606.8132" y="346.5278">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="14.7393" x="610.9456" y="346.5278">as</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="63.1211" x="457.5132" y="361.6606">REVOKED</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="520.6343" y="361.6606">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="17.875" x="524.7666" y="361.6606">for</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="542.6416" y="361.6606">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="31.3511" x="546.7739" y="361.6606">each</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="578.125" y="361.6606">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="53.644" x="582.2573" y="361.6606">effected</text><text fill="#000000" font-family="sans-serif" font-size="13" font-style="italic" lengthAdjust="spacing" textLength="80.3804" x="506.5171" y="376.7935">mdvm_wi_id</text></g><g class="message" data-participant-1="mdvm" data-participant-2="mq"><polygon fill="#181818" points="657.5132,450.2578,667.5132,454.2578,657.5132,458.2578,661.5132,454.2578" style="stroke:#181818;stroke-width:1;"></polygon><line style="stroke:#181818;stroke-width:1;" x1="407.4941" x2="663.5132" y1="454.2578" y2="454.2578"></line><text fill="#000000" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacing" textLength="39.019" x="419.4941" y="434.0591">(006)</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="46.979" x="475.9893" y="418.9263">publish</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="522.9683" y="418.9263">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="69.0054" x="527.1006" y="418.9263">revocation</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="596.106" y="418.9263">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="43.7988" x="600.2383" y="418.9263">events</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="68.3579" x="462.5132" y="434.0591">containing</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="530.8711" y="434.0591">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="21.3345" x="535.0034" y="434.0591">the</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="556.3379" y="434.0591">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" font-style="italic" lengthAdjust="spacing" textLength="80.3804" x="560.4702" y="434.0591">mdvm_wi_id</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="640.8506" y="434.0591">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="12.5303" x="644.9829" y="434.0591">of</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="21.3345" x="464.738" y="449.1919">the</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="486.0725" y="449.1919">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="53.6123" x="490.2048" y="449.1919">affected</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="543.8171" y="449.1919">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="41.1392" x="547.9495" y="449.1919">Wallet</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="589.0886" y="449.1919">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="62.0674" x="593.2209" y="449.1919">Instances</text></g></g></svg></div></div>
+
+<p>The following table describes the steps of the sequence diagram in more detail:</p>
+<table>
+<thead>
+<tr>
+<th>No</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>001 - 002</td>
+<td>The MDVM filters the MDVM account database for all Wallet Instances that are effected by known vulnerabilities.</td>
+</tr>
+<tr>
+<td>003 - 004</td>
+<td>The WI attempts to get a new MDVM token (<a href="../06-mdvm/02-mdvm-android.html#renewal-of-mdvm-token">Android</a> or <a href="../06-mdvm/02-mdvm-ios.html#renewal-of-mdvm-token">iOS</a>). During validation of MDVM signals, the MDVM detects a compromise of the WI's mobile device.</td>
+</tr>
+<tr>
+<td>005</td>
+<td>The MDVM marks the affected accounts as revoked by setting their <em>mdvm_wi_state</em> to REVOKED. This ensures that the revoked Wallet Instances can no longer renew their MDVM token, see the <a href="../06-mdvm/02-mdvm-flows.html">MDVM renewal flows</a>.</td>
+</tr>
+<tr>
+<td>006</td>
+<td>The MDVM publishes one revocation event per affected Wallet Instance to the revocation queue. Each event contains the <em>mdvm_wi_id</em>, which identifies the Wallet Instance across all backends, see <a href="#revocation-propagation-between-backends">revocation propagation between backends</a> for details. Upon fetching these events, the WPB and the RWSCA execute their respective Revoke Account operations (<a href="../04-wallet-provider-backend/01-wallet-provider-backend.html#424-revoke-account">WPB</a> and <a href="../05-remote-wsca/01-remote-wsca.html#524-revoke-account">RWSCA</a>) to block the accounts.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="wallet-revocation-by-the-wallet-provider">Wallet Revocation by the Wallet Provider<a class="headerlink" href="#wallet-revocation-by-the-wallet-provider" title="Permanent link">¶</a></h2>
+<p>The Wallet Provider performs revocation actions if a security incident affecting the trustworthiness of the cryptographic keys managed by the RWSCA, e.g. for the following reasons:</p>
+<ul>
+<li>a compromise of the WSCD hardware or firmware renders the managed keys untrustworthy.</li>
+<li>a vulnerability in the WSCA code compromises the integrity of key operations performed by the RWSCA.</li>
+<li>a compromise of the operating environment undermines the security guarantees of the RWSCA.</li>
+</ul>
+<p>In all cases, the WTEs attesting to the keys managed by the RWSCA must be revoked to ensure that PID Providers can no longer rely on credentials bound to them. As the WTE currently does not contain status information, this is done by informing the PID Provider to revoke the WTE signing certificate containing <em>rwscd_wte_auth_pubk</em> out of band. This revokes all WTEs of the RWSCA at once, which is adequate as a compromise of the RWSCA would affect all RWSCA user accounts. Once the PID Provider has received the information, he revokes the refresh tokens and PID credentials as part of the <a href="#revocation-chaining">revocation chaining</a>.</p>
+<h3 id="revocation-chaining">Revocation Chaining<a class="headerlink" href="#revocation-chaining" title="Permanent link">¶</a></h3>
+<div class="admonition note">
+<p class="admonition-title">Romanian PID</p>
+<p>How DGEP, as PID Provider, revokes the Romanian PID, including its part in the revocation chaining described in this section and in the revocation of WTEs by the Wallet Provider above, is to be set out in Chapter 7 of the <a href="https://github.com/Ministerul-Afacerilor-Interne/rowallet-pid/blob/master/RO_PID.md">RO PID Rulebook</a>, which is under analysis. Until it is settled, this section describes the reference mechanism and not the procedure of DGEP. At issuance, the Rulebook does not adopt the checks that the Wallet Instance and the WSCD have not been revoked (RO_PID_31, RO_PID_33); see <a href="21-pid-issuance.html">PID Issuance</a>.</p>
+</div>
+<p>Revocation chaining in the EUDI Wallet ecosystem refers to a linkage of the status of the Wallet Instance Attestation (WIA) and the validity of the Wallet Trust Evidence (WTE) to the credentials bound to them. This mechanism ensures that PID credentials are revoked after a wallet revocation has been conducted, e.g. initiated either by the <a href="#wallet-revocation-by-the-user">user</a> or the <a href="#wallet-revocation-by-the-mdvm">MDVM</a>. Revocation chaining is mandatory for the PID Providers (see CIR 2024/2977 Article 5 4. b), therefore Wallet Providers are required to offer revocation status information through issued WIAs. The following section describes the different stages of revocation chaining.</p>
+<p>The following picture summarizes the process:
+<a class="glightbox" data-type="image" data-width="auto" data-height="auto" data-desc-position="bottom"><img alt="" src="13-revocation-chaining.excalidraw.png"></a></p>
+<p>During PID issuance, the WI requests a WIA from the Wallet Provider Backend (WPB) and a WTE from the Remote WSCA (RWSCA). The WPB maintains the status of the WIA representing the validity of this specific WI in its database, while the validity of the WTE is given until the Wallet Provider informs the PID Provider about its revocation. The PID Provider issues PID Batch Credentials each containing unique status information for revocation and stores a mapping of the WIA status and the WTE signing certificate to the issued PID Batch Credential statuses in its database. The PID Provider is required to regularly check the WIA status for all its issued PID Batch Credentials and Refresh Tokens. As the WTE currently does not contain status information, a revocation of the WTE signing certificate is communicated manually by the Wallet Provider.</p>
+<p>If an individual Wallet Instance is revoked by the <a href="#wallet-revocation-by-the-user">user</a> or due to security issues of the individual device or a vulnerability of the entire device class by the <a href="#wallet-revocation-by-the-mdvm">MDVM</a>, the WPB revokes all WIAs associated with that specific WI by updating and publishing the Token Status List. As soon as the PID Provider recognizes the revocation of a WIA that was used during issuance through the WPB's Token Status List, it has to revoke the associated PID Batch Credentials as well.</p>
+<p>If the Wallet Secure Cryptographic Application (WSCA) is revoked by the <a href="#wallet-revocation-by-the-wallet-provider">Wallet Provider</a> due to compromise or security vulnerability, the Wallet Provider revokes all WTEs associated with that WSCA by manually informing the PID Provider. While a Token Status List index of a WIA corresponds to a particular WI, the revocation of a WTE covers the entire WSCA. As soon as the PID Provider has received this information, it has to revoke the Refresh Tokens and PID Batch Credentials associated with the WTE signing certificate as well.</p>
+<p>The revocation is "chained" from the Wallet Provider to the PID Provider. The Relying Party only verifies the revocation status of the PID credential and thus does not need to manage or understand the security status communicated by WIA and WTE. Once the PID has been revoked as part of this chaining process, the revocation is permanent and cannot be reversed. The revocation chaining mechanism operates entirely through trustworthy backend systems and is therefore effective even if the Wallet Instance is compromised or manipulated.</p>
+<p>While the primary subject of the revocation chaining is the PID, the mechanism may be used by EAA Providers to get additional security guarantees for their issued EAA credentials. EAA Providers benefit from wallet revocation initiated by the <a href="#wallet-revocation-by-the-user">user</a> and by the <a href="#wallet-revocation-by-the-mdvm">MDVM</a> for device class vulnerabilities.</p>
+<h3 id="wallet-instance-self-locking">Wallet Instance Self-locking<a class="headerlink" href="#wallet-instance-self-locking" title="Permanent link">¶</a></h3>
+<p>The Push Notification Service (PNS) sends a signal to the WI to self-lock and delete sensitive data. This mechanism is used for multiple purposes:</p>
+<ul>
+<li>it ensures that access to the Wallet Instance (app) is blocked and sensitive data is deleted. It is important to understand that this mechanism is not intended to block attackers with high attack potential, which is ensured by <a href="#revocation-chaining">revocation chaining</a>, however the mechanism is deemed sufficient for low assurance use cases</li>
+<li>it complements <a href="#revocation-chaining">revocation chaining</a>, which revokes credentials, but not the wallet app itself</li>
+<li>in case of revocation by the <a href="#wallet-revocation-by-the-mdvm">MDVM</a>, the user is notified about the revocation and may react depending on the reason of revocation, e.g. by installing app or OS updates</li>
+</ul>
+<p>Push notifications are strictly opt-in, see the <a href="../07-push-notification-service/01-push-notification-service.html#design-decisions">PNS design decisions</a> for the rationale. Users who decline the opt-in still learn of a revocation via the regular renewal of the <em>mdvm_token</em>, but lose the proactive, out-of-session signal. The self-lock is a best-effort feature for user experience and data hygiene, not a hard security control: the security of the revocation itself is established by <a href="#revocation-chaining">revocation chaining</a> through trustworthy backend systems.</p>
+<p>The revocation signal is delivered to the WI through the PNS's <a href="../07-push-notification-service/01-push-notification-service.html#722-send-push-notification">Send Push Notification</a> operation, triggered by a push notification event that the MDVM's <a href="../06-mdvm/02-mdvm-flows.html#623-revoke-account">Revoke Account</a> operation publishes to the <a href="../08-message-queue/01-message-queue.html#82-push-notification-queue">push notification queue</a>; see that operation for the delivery mechanism and priority configuration.</p>
+<p>The push notification message itself contains only minimal data and acts as a signal for the WI to fetch and confirm actions from the backend by authenticated requests (pull). The WI confirms the revocation by attempting a renewal of its <em>mdvm_token</em> (<a href="../06-mdvm/02-mdvm-android.html#renewal-of-mdvm-token">Android</a> or <a href="../06-mdvm/02-mdvm-ios.html#renewal-of-mdvm-token">iOS</a>): the MDVM rejects the renewal for a revoked account with an explicit REVOKED error, which the WI treats as the confirmation to self-lock. The WI must only self-lock upon the explicit REVOKED error, never upon transient failures such as network errors.</p>
+<h4 id="sequence-diagram">Sequence Diagram<a class="headerlink" href="#sequence-diagram" title="Permanent link">¶</a></h4>
+<div class="puml-container"><div class="puml light" style="display: block"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" contentstyletype="text/css" data-diagram-type="SEQUENCE" height="632px" preserveAspectRatio="xMidYMid meet" style="width:1136px;height:632px;background:#FFFFFF;" version="1.1" viewBox="0 0 1136 632" width="1136px" zoomAndPan="magnify" class="diagram"><title>Wallet Instance Self-locking
+
+&lt;font color=blue&gt;blue&lt;/font&gt; sequence numbers for steps detailed in other diagrams</title><defs></defs><g><text fill="#000000" font-family="sans-serif" font-size="14" font-weight="bold" lengthAdjust="spacing" textLength="220.9238" x="457.0154" y="27.9951">Wallet Instance Self-locking</text><text fill="#000000" font-family="sans-serif" font-size="14" font-weight="bold" lengthAdjust="spacing" textLength="4.874" x="565.0403" y="44.292">&nbsp;</text><text fill="#0000FF" font-family="sans-serif" font-size="14" font-weight="bold" lengthAdjust="spacing" textLength="34.2822" x="328.0349" y="60.5889">blue</text><text fill="#000000" font-family="sans-serif" font-size="14" font-weight="bold" lengthAdjust="spacing" textLength="439.7285" x="367.1912" y="60.5889">sequence numbers for steps detailed in other diagrams</text><g><title>User</title><rect fill="#000000" fill-opacity="0.00000" height="426.125" width="8" x="23.9551" y="138.7813"></rect><line style="stroke:#181818;stroke-width:0.5;stroke-dasharray:5,5;" x1="27" x2="27" y1="138.7813" y2="564.9063"></line></g><g><title>Wallet Instance . App .WI.</title><rect fill="#000000" fill-opacity="0.00000" height="426.125" width="8" x="289.5479" y="138.7813"></rect><line style="stroke:#181818;stroke-width:0.5;stroke-dasharray:5,5;" x1="293.2402" x2="293.2402" y1="138.7813" y2="564.9063"></line></g><g><title>Mobile Device</title><rect fill="#000000" fill-opacity="0.00000" height="426.125" width="8" x="545.0986" y="138.7813"></rect><line style="stroke:#181818;stroke-width:0.5;stroke-dasharray:5,5;" x1="548.5161" x2="548.5161" y1="138.7813" y2="564.9063"></line></g><g><title>Push Notification Service .PNS.</title><rect fill="#000000" fill-opacity="0.00000" height="426.125" width="8" x="770.4956" y="138.7813"></rect><line style="stroke:#181818;stroke-width:0.5;stroke-dasharray:5,5;" x1="773.6812" x2="773.6812" y1="138.7813" y2="564.9063"></line></g><g><title>Mobile Platform Provider .MPP.</title><rect fill="#000000" fill-opacity="0.00000" height="426.125" width="8" x="1011.6323" y="138.7813"></rect><line style="stroke:#181818;stroke-width:0.5;stroke-dasharray:5,5;" x1="1015.3101" x2="1015.3101" y1="138.7813" y2="564.9063"></line></g><g class="participant participant-head" data-participant="user"><rect fill="#E2E2F0" height="30.2969" rx="2.5" ry="2.5" style="stroke:#181818;stroke-width:0.5;" width="45.9102" x="5" y="107.4844"></rect><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="31.9102" x="12" y="127.4795">User</text></g><g class="participant participant-tail" data-participant="user"><rect fill="#E2E2F0" height="30.2969" rx="2.5" ry="2.5" style="stroke:#181818;stroke-width:0.5;" width="45.9102" x="5" y="563.9063"></rect><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="31.9102" x="12" y="583.9014">User</text></g><g class="participant participant-head" data-participant="wi"><rect fill="#E2E2F0" height="30.2969" rx="2.5" ry="2.5" style="stroke:#181818;stroke-width:0.5;" width="196.6152" x="195.2402" y="107.4844"></rect><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="182.6152" x="202.2402" y="127.4795">Wallet Instance / App (WI)</text></g><g class="participant participant-tail" data-participant="wi"><rect fill="#E2E2F0" height="30.2969" rx="2.5" ry="2.5" style="stroke:#181818;stroke-width:0.5;" width="196.6152" x="195.2402" y="563.9063"></rect><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="182.6152" x="202.2402" y="583.9014">Wallet Instance / App (WI)</text></g><g class="participant participant-head" data-participant="mdvm"><rect fill="#E2E2F0" height="62.8906" rx="2.5" ry="2.5" style="stroke:#181818;stroke-width:0.5;" width="199.165" x="449.5161" y="74.8906"></rect><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="98.2529" x="499.9722" y="94.8857">Mobile Device</text><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="185.165" x="456.5161" y="111.1826">Vulnerability Management</text><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="55.4395" x="521.3789" y="127.4795">(MDVM)</text></g><g class="participant participant-tail" data-participant="mdvm"><rect fill="#E2E2F0" height="62.8906" rx="2.5" ry="2.5" style="stroke:#181818;stroke-width:0.5;" width="199.165" x="449.5161" y="563.9063"></rect><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="98.2529" x="499.9722" y="583.9014">Mobile Device</text><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="185.165" x="456.5161" y="600.1982">Vulnerability Management</text><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="55.4395" x="521.3789" y="616.4951">(MDVM)</text></g><g class="participant participant-head" data-participant="pns"><rect fill="#E2E2F0" height="30.2969" rx="2.5" ry="2.5" style="stroke:#181818;stroke-width:0.5;" width="231.6289" x="658.6812" y="107.4844"></rect><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="217.6289" x="665.6812" y="127.4795">Push Notification Service (PNS)</text></g><g class="participant participant-tail" data-participant="pns"><rect fill="#E2E2F0" height="30.2969" rx="2.5" ry="2.5" style="stroke:#181818;stroke-width:0.5;" width="231.6289" x="658.6812" y="563.9063"></rect><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="217.6289" x="665.6812" y="583.9014">Push Notification Service (PNS)</text></g><g class="participant participant-head" data-participant="mpp"><rect fill="#E2E2F0" height="46.5938" rx="2.5" ry="2.5" style="stroke:#181818;stroke-width:0.5;" width="230.6445" x="900.3101" y="91.1875"></rect><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="216.6445" x="907.3101" y="111.1826">Mobile Platform Provider (MPP)</text><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="182.9707" x="924.147" y="127.4795">Firebase Cloud Messaging</text></g><g class="participant participant-tail" data-participant="mpp"><rect fill="#E2E2F0" height="46.5938" rx="2.5" ry="2.5" style="stroke:#181818;stroke-width:0.5;" width="230.6445" x="900.3101" y="563.9063"></rect><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="216.6445" x="907.3101" y="583.9014">Mobile Platform Provider (MPP)</text><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="182.9707" x="924.147" y="600.1982">Firebase Cloud Messaging</text></g><g class="message" data-participant-1="pns" data-participant-2="mpp"><polygon fill="#181818" points="1003.6323,181.0469,1013.6323,185.0469,1003.6323,189.0469,1007.6323,185.0469" style="stroke:#181818;stroke-width:1;"></polygon><line style="stroke:#181818;stroke-width:1;" x1="774.4956" x2="1009.6323" y1="185.0469" y2="185.0469"></line><text fill="#0000FF" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacing" textLength="39.019" x="791.3459" y="172.4146">(001)</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="43.9004" x="838.1863" y="164.8481">trigger</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="882.0867" y="164.8481">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="31.5034" x="886.219" y="164.8481">push</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="917.7224" y="164.8481">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="73.106" x="921.8547" y="164.8481">notification</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="5.0718" x="834.365" y="179.981">(</text><text fill="#000000" font-family="sans-serif" font-size="13" font-style="italic" lengthAdjust="spacing" textLength="154.2734" x="839.4368" y="179.981">mpp_registration_token</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="5.0718" x="993.7102" y="179.981">)</text></g><g class="message" data-participant-1="mpp" data-participant-2="wi"><polygon fill="#181818" points="304.5479,225.3125,294.5479,229.3125,304.5479,233.3125,300.5479,229.3125" style="stroke:#181818;stroke-width:1;"></polygon><line style="stroke:#181818;stroke-width:1;" x1="298.5479" x2="1014.6323" y1="229.3125" y2="229.3125"></line><text fill="#0000FF" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacing" textLength="39.019" x="539.605" y="216.6802">(002)</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="31.5034" x="582.624" y="209.1138">push</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="614.1274" y="209.1138">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="73.106" x="618.2598" y="209.1138">notification</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="691.3657" y="209.1138">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="74.0771" x="695.498" y="209.1138">(revocation</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="43.5259" x="654.3367" y="224.2466">signal)</text></g><g class="message" data-participant-1="wi" data-participant-2="wi"><line style="stroke:#181818;stroke-width:1;" x1="293.5479" x2="335.5479" y1="258.4453" y2="258.4453"></line><line style="stroke:#181818;stroke-width:1;" x1="335.5479" x2="335.5479" y1="258.4453" y2="271.4453"></line><line style="stroke:#181818;stroke-width:1;" x1="294.5479" x2="335.5479" y1="271.4453" y2="271.4453"></line><polygon fill="#181818" points="304.5479,267.4453,294.5479,271.4453,304.5479,275.4453,300.5479,271.4453" style="stroke:#181818;stroke-width:1;"></polygon><text fill="#000000" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacing" textLength="39.019" x="300.5479" y="253.3794">(003)</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="19.8682" x="343.5669" y="253.3794">set</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="363.4351" y="253.3794">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" font-style="italic" lengthAdjust="spacing" textLength="165.2168" x="367.5674" y="253.3794">wi_revocation_check_flag</text></g><g class="message" data-participant-1="wi" data-participant-2="mdvm"><polygon fill="#181818" points="304.5479,311.7109,294.5479,315.7109,304.5479,319.7109,300.5479,315.7109" style="stroke:#181818;stroke-width:1;"></polygon><polygon fill="#181818" points="537.0986,311.7109,547.0986,315.7109,537.0986,319.7109,541.0986,315.7109" style="stroke:#181818;stroke-width:1;"></polygon><line style="stroke:#181818;stroke-width:1;" x1="298.5479" x2="543.0986" y1="315.7109" y2="315.7109"></line><text fill="#0000FF" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacing" textLength="39.019" x="305.5479" y="303.0786">(004)</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="51.7905" x="356.9871" y="295.5122">renewal</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="408.7776" y="295.5122">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="12.5303" x="412.9099" y="295.5122">of</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="425.4402" y="295.5122">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" font-style="italic" lengthAdjust="spacing" textLength="84.5889" x="429.5725" y="295.5122">mdvm_token</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="514.1614" y="295.5122">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="10.3848" x="518.2937" y="295.5122">is</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="53.4473" x="348.5669" y="310.645">rejected</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="402.0142" y="310.645">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="27.5806" x="406.1465" y="310.645">with</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="433.7271" y="310.645">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="63.1211" x="437.8594" y="310.645">REVOKED</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="500.9805" y="310.645">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="31.9858" x="505.1128" y="310.645">error</text></g><g class="message" data-participant-1="wi" data-participant-2="wi"><line style="stroke:#181818;stroke-width:1;" x1="293.5479" x2="335.5479" y1="375.1094" y2="375.1094"></line><line style="stroke:#181818;stroke-width:1;" x1="335.5479" x2="335.5479" y1="375.1094" y2="388.1094"></line><line style="stroke:#181818;stroke-width:1;" x1="294.5479" x2="335.5479" y1="388.1094" y2="388.1094"></line><polygon fill="#181818" points="304.5479,384.1094,294.5479,388.1094,304.5479,392.1094,300.5479,388.1094" style="stroke:#181818;stroke-width:1;"></polygon><text fill="#000000" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacing" textLength="39.019" x="300.5479" y="354.9106">(005)</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="53.8916" x="351.2031" y="339.7778">self-lock</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="405.0947" y="339.7778">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="21.3345" x="409.2271" y="339.7778">the</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="430.5615" y="339.7778">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="13.3491" x="434.6938" y="339.7778">UI</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="448.043" y="339.7778">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="15.9453" x="452.1753" y="339.7778">by</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="468.1206" y="339.7778">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="45.0684" x="472.2529" y="339.7778">setting</text><text fill="#000000" font-family="sans-serif" font-size="13" font-style="italic" lengthAdjust="spacing" textLength="107.3516" x="343.5669" y="354.9106">wi_self_lock_flag</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="450.9185" y="354.9106">,</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="455.0508" y="354.9106">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="29.5737" x="459.1831" y="354.9106">then</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="488.7568" y="354.9106">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="32.0684" x="492.8892" y="354.9106">clear</text><text fill="#000000" font-family="sans-serif" font-size="13" font-style="italic" lengthAdjust="spacing" textLength="165.2168" x="351.6538" y="370.0435">wi_revocation_check_flag</text></g><g class="message" data-participant-1="wi" data-participant-2="wi"><line style="stroke:#181818;stroke-width:1;" x1="293.5479" x2="335.5479" y1="432.375" y2="432.375"></line><line style="stroke:#181818;stroke-width:1;" x1="335.5479" x2="335.5479" y1="432.375" y2="445.375"></line><line style="stroke:#181818;stroke-width:1;" x1="294.5479" x2="335.5479" y1="445.375" y2="445.375"></line><polygon fill="#181818" points="304.5479,441.375,294.5479,445.375,304.5479,449.375,300.5479,445.375" style="stroke:#181818;stroke-width:1;"></polygon><text fill="#000000" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacing" textLength="39.019" x="300.5479" y="419.7427">(006)</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="40.9551" x="343.5669" y="412.1763">delete</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="384.522" y="412.1763">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="15.1899" x="388.6543" y="412.1763">all</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="403.8442" y="412.1763">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="30.291" x="407.9766" y="412.1763">local</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="438.2676" y="412.1763">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="29.2817" x="442.3999" y="412.1763">data</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="471.6816" y="412.1763">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="44.186" x="475.814" y="412.1763">except</text><text fill="#000000" font-family="sans-serif" font-size="13" font-style="italic" lengthAdjust="spacing" textLength="107.3516" x="378.1077" y="427.3091">wi_self_lock_flag</text></g><g class="message" data-participant-1="wi" data-participant-2="user"><polygon fill="#181818" points="38.9551,485.6406,28.9551,489.6406,38.9551,493.6406,34.9551,489.6406" style="stroke:#181818;stroke-width:1;"></polygon><line style="stroke:#181818;stroke-width:1;" x1="32.9551" x2="292.5479" y1="489.6406" y2="489.6406"></line><text fill="#000000" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacing" textLength="39.019" x="39.9551" y="477.0083">(007)</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="33.5981" x="82.9741" y="469.4419">show</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="116.5723" y="469.4419">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="7.9663" x="120.7046" y="469.4419">a</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="128.6709" y="469.4419">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="69.0054" x="132.8032" y="469.4419">revocation</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="201.8086" y="469.4419">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="58.4238" x="205.9409" y="469.4419">message</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="264.3647" y="469.4419">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="13.0508" x="268.4971" y="469.4419">to</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="21.3345" x="155.3501" y="484.5747">the</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="176.6846" y="484.5747">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="28.355" x="180.8169" y="484.5747">user</text></g><g class="message" data-participant-1="wi" data-participant-2="wi"><line style="stroke:#181818;stroke-width:1;" x1="293.5479" x2="335.5479" y1="533.9063" y2="533.9063"></line><line style="stroke:#181818;stroke-width:1;" x1="335.5479" x2="335.5479" y1="533.9063" y2="546.9063"></line><line style="stroke:#181818;stroke-width:1;" x1="294.5479" x2="335.5479" y1="546.9063" y2="546.9063"></line><polygon fill="#181818" points="304.5479,542.9063,294.5479,546.9063,304.5479,550.9063,300.5479,546.9063" style="stroke:#181818;stroke-width:1;"></polygon><text fill="#000000" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacing" textLength="39.019" x="300.5479" y="521.2739">(008)</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="33.2109" x="343.5669" y="513.7075">reset</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="376.7778" y="513.7075">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="13.0508" x="380.9102" y="513.7075">to</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="393.9609" y="513.7075">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="35.75" x="398.0933" y="513.7075">initial</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="433.8433" y="513.7075">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="37.064" x="437.9756" y="513.7075">state,</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="475.0396" y="513.7075">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="39.311" x="479.1719" y="513.7075">finally</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="32.0684" x="359.2488" y="528.8403">clear</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="391.3171" y="528.8403">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" font-style="italic" lengthAdjust="spacing" textLength="107.3516" x="395.4495" y="528.8403">wi_self_lock_flag</text></g></g></svg></div></div>
+
+<h4 id="detailed-description">Detailed Description<a class="headerlink" href="#detailed-description" title="Permanent link">¶</a></h4>
+<table>
+<thead>
+<tr>
+<th>No</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>001 - 002</td>
+<td>The MDVM's <a href="../06-mdvm/02-mdvm-flows.html#623-revoke-account">Revoke Account</a> operation publishes a push notification event to the <a href="../08-message-queue/01-message-queue.html#82-push-notification-queue">push notification queue</a>, which triggers the PNS's <a href="../07-push-notification-service/01-push-notification-service.html#722-send-push-notification">Send Push Notification</a> operation to deliver the push notification to the WI through the MPP; see that operation for the delivery mechanism and priority configuration. The push notification carries only a minimal revocation signal and no security-relevant payload, since authoritative actions are performed by the WI through the subsequent authenticated pull request in step 004.</td>
+</tr>
+<tr>
+<td>003</td>
+<td>The WI sets <em>wi_revocation_check_flag</em> before it attempts the renewal in step 004. The WI often cannot complete the renewal in the background: the operating system may not wake the app for the push notification or may terminate it early, the keys and local data required for the renewal may not be accessible while the device is locked (see <a href="11-wallet-activation.html#encryption-at-rest">encryption at rest</a>), or the device may be offline. In these cases, <em>wi_revocation_check_flag</em> remains set and the WI completes the renewal at the next <a href="11-wallet-activation.html#subsequent-start-up">subsequent start-up</a>, blocking its use until the MDVM answered conclusively. For the same reason, the WI stores <em>wi_revocation_check_flag</em> unencrypted, as it could otherwise not set it while <em>wi_data_enc_symk</em> is not accessible. The flag contains no personal data, and manipulating it only affects the best-effort self-lock, not the revocation itself.</td>
+</tr>
+<tr>
+<td>004</td>
+<td>The WI attempts to renew its <em>mdvm_token</em> (<a href="../06-mdvm/02-mdvm-android.html#renewal-of-mdvm-token">Android</a> or <a href="../06-mdvm/02-mdvm-ios.html#renewal-of-mdvm-token">iOS</a>). The MDVM rejects the renewal with an explicit REVOKED error, as the revocation has been propagated to the MDVM through the revocation queue or originated there. The WI treats only this explicit error as the confirmation of the revocation; transient failures such as network errors must not trigger the self-lock, and if the renewal still succeeds within the propagation race window of a user-initiated revocation, the WI retries after a short delay. If the renewal still succeeds after the retry, the WI is not revoked and clears <em>wi_revocation_check_flag</em>. After the REVOKED error, the WI clears it in step 005. Users who did not opt in to push notifications reach this step through the regular <em>mdvm_token</em> renewal, at the latest on the first app launch after the current <em>mdvm_token</em> has expired, instead of steps 001 - 003.</td>
+</tr>
+<tr>
+<td>005</td>
+<td>The WI immediately self-locks the user interface to prevent any further user interaction with the wallet app and aborts any ongoing flows, such as credential issuance or presentation. The self-lock is enforced before any user-visible message and before deletion of local data, to ensure that no operation can be performed on the credentials between revocation detection and data deletion. The WI persists the self-lock by setting <em>wi_self_lock_flag</em> and only then clears <em>wi_revocation_check_flag</em>, so that the self-lock remains in place until the reset in step 008, even if the app is terminated in between, e.g. when the WI confirmed the revocation in the background. In this case, the WI continues with step 006 at the next <a href="11-wallet-activation.html#subsequent-start-up">subsequent start-up</a>. While <em>wi_self_lock_flag</em> is set, the WI sends no requests to the backends of the Wallet Provider, in particular it does not register again as a new Wallet Instance. The WI stores <em>wi_self_lock_flag</em> unencrypted, as it has to remain readable after the WI deleted the local data and key material in step 006, and as the WI checks it in the background before any request to the backends, while <em>wi_data_enc_symk</em> may not be accessible.</td>
+</tr>
+<tr>
+<td>006</td>
+<td>The WI deletes all locally stored sensitive data, including issued credentials, cached attestations, key material protected by the <a href="11-wallet-activation.html#platform-authenticator">platform authenticator</a>, and any persistent state associated with the wallet account, except <em>wi_self_lock_flag</em>. The data needed for the revocation message in step 007 is retained in memory and is not part of the persistent state being deleted.</td>
+</tr>
+<tr>
+<td>007</td>
+<td>The WI shows a revocation message to the user, informing them that the Wallet Instance has been revoked. Where available, the message includes context about the reason for revocation (e.g. user-initiated revocation, MDVM-triggered revocation due to an individual device compromise, or revocation due to a device class vulnerability), so that the user can take appropriate follow-up steps such as installing app or OS updates, if applicable.</td>
+</tr>
+<tr>
+<td>008</td>
+<td>After the user acknowledged the revocation message, the WI resets itself to the initial state, equivalent to the state after downloading the app. As the last step of the reset, the WI clears <em>wi_self_lock_flag</em>, which lifts the self-lock of step 005, and the WI is ready to start the initial start-up of the <a href="11-wallet-activation.html#initial-start-up">wallet activation</a>. Note that a new wallet activation may fail if the self-lock was caused by an MDVM-triggered revocation.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="revocation-propagation-between-backends">Revocation Propagation between Backends<a class="headerlink" href="#revocation-propagation-between-backends" title="Permanent link">¶</a></h2>
+<p>A Wallet Instance is registered independently at all three backends (MDVM, WPB and RWSCA), each maintaining its own account record. When a Wallet Instance is revoked by the <a href="#wallet-revocation-by-the-user">user</a> or by the <a href="#wallet-revocation-by-the-mdvm">MDVM</a>, the revocation is propagated to the other two backends, so that each backend can independently reject any further interaction with the revoked Wallet Instance.</p>
+<p>The identifier shared across all backends is the <em>mdvm_wi_id</em>. The <a href="../06-mdvm/02-mdvm-flows.html">MDVM</a> generates it as its account identifier during MDVM registration and embeds it in every <em>mdvm_token</em>. The <a href="../04-wallet-provider-backend/01-wallet-provider-backend.html#421-create-account">WPB</a> and the <a href="../05-remote-wsca/01-remote-wsca.html#521-create-account">RWSCA</a> take it from the verified <em>mdvm_token</em> when the Wallet Instance creates its account and store it next to their own account identifiers (<em>wpb_wi_id</em> and <em>rwsca_account_id</em>), the <a href="../07-push-notification-service/01-push-notification-service.html#721-create-update-and-delete-account">PNS</a> uses it as its account identifier. It therefore serves as the join key for propagating revocations between backends.</p>
+<p>For this purpose, the backends share the <a href="../08-message-queue/01-message-queue.html#81-revocation-queue">revocation queue</a> hosted on the Message Queue (MQ). When a revocation is triggered, the initiating backend (WPB or MDVM) publishes one revocation event per affected Wallet Instance to the queue. All backends continuously fetch the revocation events from the queue. On consumption, each backend executes its dedicated Revoke Account operation (<a href="../04-wallet-provider-backend/01-wallet-provider-backend.html#424-revoke-account">WPB</a>, <a href="../06-mdvm/02-mdvm-flows.html#623-revoke-account">MDVM</a> and <a href="../05-remote-wsca/01-remote-wsca.html#524-revoke-account">RWSCA</a>): it looks up the affected account using the <em>mdvm_wi_id</em> and marks the corresponding internal state (<em>mdvm_wi_state</em>, <em>wpb_wi_state</em> or <em>rwsca_account_state</em>) as REVOKED, thereby blocking the account. Each backend then rejects further user authentication for the revoked account. The identification of Wallet Instances through the <em>mdvm_wi_id</em>, the delivery guarantees of the queue and the idempotent processing of revocation events are described in the <a href="../08-message-queue/01-message-queue.html">Message Queue chapter</a>.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden="">
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"></path></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      Copyright © 2026 MAI-DGCTI <br>Licensed under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>
+    </div>
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["content.code.copy", "content.action.view", "navigation.expand", "navigation.indexes", "navigation.instant", "navigation.instant.prefetch", "navigation.path", "navigation.sections", "navigation.top", "navigation.tracking", "search.highlight", "search.suggest", "toc.follow", "toc.integrate"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"provider": "mike"}}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+        <script src="../../assets/mkdocs_puml/puml.js"></script>
+      
+        <script src="../../assets/external/unpkg.com/mermaid@11/dist/mermaid.min.js"></script>
+      
+    
+  
+<script id="init-glightbox">document.querySelectorAll('.glightbox').forEach(function(element) {
+    try {
+        var img = element.querySelector('img');
+        if (img) {
+            const imageSrc = img.dataset.src || img.src;
+            if (imageSrc) {
+                element.setAttribute('href', imageSrc);
+            } else {
+                console.log('No img element with src or data-src attribute found');
+            }
+        } else {
+            console.log('No img element found');
+        }
+    } catch (error) {
+        console.log('Error:', error);
+    }
+});
+const lightbox = GLightbox({"touchNavigation": true, "loop": false, "zoomable": true, "draggable": true, "openEffect": "zoom", "closeEffect": "zoom", "slideEffect": "slide"});
+document$.subscribe(()=>{ lightbox.reload(); });
+</script></body></html>

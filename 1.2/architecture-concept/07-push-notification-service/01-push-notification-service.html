@@ -1,0 +1,2178 @@
+<!DOCTYPE html><html lang="en" class="no-js"><head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+      
+      
+      
+        <link rel="prev" href="../06-mdvm/02-mdvm-ios.html">
+      
+      
+        <link rel="next" href="../08-message-queue/01-message-queue.html">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+    
+    
+      
+        <title>7. Push Notification Service - RO Wallet: Architecture Documentation</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+        <script src="../../assets/external/unpkg.com/iframe-worker/shim.js"></script>
+      
+    
+    
+      
+        
+        
+        
+        <link rel="stylesheet" href="../../assets/external/fonts.googleapis.com/css.49ea35f2.css">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../stylesheets/extra.css">
+    
+      <link rel="stylesheet" href="../../assets/mkdocs_puml/puml.css">
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  <link href="../../assets/stylesheets/glightbox.min.css" rel="stylesheet"><script src="../../assets/javascripts/glightbox.min.js"></script><style id="glightbox-style">
+            html.glightbox-open { overflow: initial; height: 100%; }
+            .gslide-title { margin-top: 0px; user-select: text; }
+            .gslide-desc { color: #666; user-select: text; }
+            .gslide-image img { background: white; }
+            .gscrollbar-fixer { padding-right: 15px; }
+            .gdesc-inner { font-size: 0.75rem; }
+            body[data-md-color-scheme="slate"] .gdesc-inner { background: var(--md-default-bg-color); }
+            body[data-md-color-scheme="slate"] .gslide-title { color: var(--md-default-fg-color); }
+            body[data-md-color-scheme="slate"] .gslide-desc { color: var(--md-default-fg-color); }
+        </style></head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#7-push-notification-service" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+      <div data-md-color-scheme="default" data-md-component="outdated" hidden="">
+        
+      </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="RO Wallet: Architecture Documentation" class="md-header__button md-logo" aria-label="RO Wallet: Architecture Documentation" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"></path></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"></path></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            RO Wallet: Architecture Documentation
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              7. Push Notification Service
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo" aria-label="Switch to dark mode" type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden="">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"></path></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo" aria-label="Switch to light mode" type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden="">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"></path></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"></path></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required="">
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"></path></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"></path></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"></path></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix="">
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/Ministerul-Afacerilor-Interne/rowallet-documentation" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"></path></svg>
+  </div>
+  <div class="md-source__repository">
+    rowallet-documentation
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation">
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+  
+
+<nav class="md-nav md-nav--primary md-nav--integrated" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="RO Wallet: Architecture Documentation" class="md-nav__button md-logo" aria-label="RO Wallet: Architecture Documentation" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"></path></svg>
+
+    </a>
+    RO Wallet: Architecture Documentation
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/Ministerul-Afacerilor-Interne/rowallet-documentation" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"></path></svg>
+  </div>
+  <div class="md-source__repository">
+    rowallet-documentation
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix="">
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_1">
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../index.html" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_1" id="__nav_1_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_1_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_1">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Home
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../table-of-content.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Table of Content
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../release-notes-ro.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Release Notes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../attribution.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Attribution and Sources
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../01-scope/01-scope.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1. Scope
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_3">
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2. Architecture
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    2. Architecture
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../02-architecture/01-decomposition.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2.1 Decomposition
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../02-architecture/02-data-register.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2.2 Data Register
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../02-architecture/03-cryptography.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2.3 Cryptography
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../02-architecture/04-communication-channels.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2.4 Communication Channels
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../02-architecture/05-mobile-devices.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2.5 Mobile Devices
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_4">
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3. Data Flows
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    3. Data Flows
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_4_1">
+        
+          
+          <label class="md-nav__link" for="__nav_4_1" id="__nav_4_1_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3.1. Wallet Lifecycle
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_1_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_1">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    3.1. Wallet Lifecycle
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../03-data-flows/11-wallet-activation.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3.1.1 Wallet Activation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../03-data-flows/12-wallet-dashboard.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3.1.2 Wallet Dashboard
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../03-data-flows/13-wallet-revocation.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3.1.3 Wallet Revocation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../03-data-flows/14-wallet-deletion.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3.1.4 Wallet Deletion
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_4_2">
+        
+          
+          <label class="md-nav__link" for="__nav_4_2" id="__nav_4_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3.2. PID Lifecycle
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    3.2. PID Lifecycle
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../03-data-flows/21-pid-issuance.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3.2.1 PID Issuance
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../03-data-flows/22-remote-pid-presentation.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3.2.2 Remote PID Presentation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../03-data-flows/23-pid-deletion.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3.2.3 PID Deletion
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_4_3">
+        
+          
+          <label class="md-nav__link" for="__nav_4_3" id="__nav_4_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3.3. EAA Lifecycle
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    3.3. EAA Lifecycle
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../03-data-flows/31-eaa-issuance.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3.3.1 EAA Issuance
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../03-data-flows/32-remote-eaa-presentation.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3.3.2 Remote EAA Presentation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../03-data-flows/33-eaa-deletion.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3.3.3 EAA Deletion
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../04-wallet-provider-backend/01-wallet-provider-backend.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4. Wallet Provider Backend
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../05-remote-wsca/01-remote-wsca.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    5. Remote WSCA
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_7">
+        
+          
+          <label class="md-nav__link" for="__nav_7" id="__nav_7_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6. MDVM
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    6. MDVM
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../06-mdvm/01-mdvm-concept.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6.1 MDVM Concept
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../06-mdvm/02-mdvm-flows.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6.2 MDVM Flows
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../06-mdvm/02-mdvm-android.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6.2.1 MDVM Flow for Android
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../06-mdvm/02-mdvm-ios.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6.2.2 MDVM Flow for iOS
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    7. Push Notification Service
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="01-push-notification-service.html" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    7. Push Notification Service
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix="">
+      
+        <li class="md-nav__item">
+  <a href="#design-decisions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Design Decisions
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#71-pns-operations" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7.1 PNS Operations
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#72-pns-data-flows" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7.2 PNS Data Flows
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="7.2 PNS Data Flows">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#721-create-update-and-delete-account" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7.2.1 Create, Update and Delete Account
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#722-send-push-notification" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7.2.2 Send Push Notification
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#723-purge-account" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7.2.3 Purge Account
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#73-pns-account-database" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7.3 PNS Account Database
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../08-message-queue/01-message-queue.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    8. Message Queue
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_10">
+        
+          
+          <label class="md-nav__link" for="__nav_10" id="__nav_10_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    9. UI/UX
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_10_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_10">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    9. UI/UX
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../09-ui-ux/02-userflow-diagrams.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    9.1 User Flow Diagrams
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../09-ui-ux/03-details-on-a11y.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    9.2 Accessibility
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_11">
+        
+          
+          <label class="md-nav__link" for="__nav_11" id="__nav_11_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Appendix
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_11_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_11">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Appendix
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../appendix/eidFlow.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    A.1 eID Flow
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+                
+
+
+
+
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+    
+      
+    
+    <a href="https://github.com/Ministerul-Afacerilor-Interne/rowallet-documentation/raw/main/doc/architecture-concept/07-push-notification-service/01-push-notification-service.md" title="View source of this page" class="md-content__button md-icon">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M17 18c.56 0 1 .44 1 1s-.44 1-1 1-1-.44-1-1 .44-1 1-1m0-3c-2.73 0-5.06 1.66-6 4 .94 2.34 3.27 4 6 4s5.06-1.66 6-4c-.94-2.34-3.27-4-6-4m0 6.5a2.5 2.5 0 0 1-2.5-2.5 2.5 2.5 0 0 1 2.5-2.5 2.5 2.5 0 0 1 2.5 2.5 2.5 2.5 0 0 1-2.5 2.5M9.27 20H6V4h7v5h5v4.07c.7.08 1.36.25 2 .49V8l-6-6H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h4.5a8.2 8.2 0 0 1-1.23-2"></path></svg>
+    </a>
+  
+
+
+<h1 id="7-push-notification-service">7 Push Notification Service<a class="headerlink" href="#7-push-notification-service" title="Permanent link">¶</a></h1>
+<p>This chapter describes the operations provided by the Push Notification Service (PNS): the creation, update and deletion of a Wallet Instance's push notification account and the delivery of push notifications to a Wallet Instance.</p>
+<h2 id="design-decisions">Design Decisions<a class="headerlink" href="#design-decisions" title="Permanent link">¶</a></h2>
+<p>The PNS reaches the WI out-of-session, e.g. to trigger the <a href="../03-data-flows/13-wallet-revocation.html#wallet-instance-self-locking">Wallet Instance self-locking</a> after a wallet revocation. Push notifications are delivered through the push notification service of the Mobile Platform Provider (MPP) (<a href="https://firebase.google.com/docs/cloud-messaging">Firebase Cloud Messaging</a> (FCM) on Android, with FCM acting as a wrapper for APNs on iOS), which addresses the target device by the <em>mpp_registration_token</em>. The PNS is only reachable by other backend services through the <a href="../08-message-queue/01-message-queue.html#82-push-notification-queue">push notification queue</a>, which decouples the triggering backend service (e.g. the MDVM) from the delivery to the external MPP infrastructure. Push notifications are strictly opt-in, as they introduce a dependency on Google/Apple infrastructure and expose metadata to the MPP: only if the user opted in during the <a href="../03-data-flows/11-wallet-activation.html">wallet activation</a>, the WI requests the <a href="#721-create-update-and-delete-account">Create Account</a> operation to store the initial <em>mpp_registration_token</em> at the PNS. Once a month during the <a href="../03-data-flows/11-wallet-activation.html#subsequent-start-up">subsequent start-ups</a>, the WI requests the <a href="#721-create-update-and-delete-account">Update Account</a> operation to refresh the stored <em>mpp_registration_token</em>, so that it does not become stale, while avoiding calls to the MPP and the PNS on every start-up. If the user disables push notifications, the WI requests the <a href="#721-create-update-and-delete-account">Delete Account</a> operation to delete the stored <em>mpp_registration_token</em>.</p>
+<p>A push notification itself carries only a minimal instruction and no security-relevant payload: upon reception, the WI attempts a renewal of its <em>mdvm_token</em> (<a href="../06-mdvm/02-mdvm-android.html#renewal-of-mdvm-token">Android</a> or <a href="../06-mdvm/02-mdvm-ios.html#renewal-of-mdvm-token">iOS</a>). The MDVM rejects the renewal for a revoked account, which confirms the revocation to the WI and triggers the <a href="../03-data-flows/13-wallet-revocation.html#wallet-instance-self-locking">Wallet Instance self-locking</a>. Users who did not opt in to push notifications learn of a revocation in the same way through the regular <em>mdvm_token</em> renewal, at the latest on the first app launch after the current <em>mdvm_token</em> has expired.</p>
+<p>The PNS is a logically separate backend service from the WPB, MDVM and RWSCA, connected to them only through the <a href="../08-message-queue/01-message-queue.html">Message Queue</a>. It re-uses the <em>mdvm_wi_id</em> from the <em>mdvm_token</em> instead of maintaining its own account identifiers and re-uses the <em>wi_mdvm_auth_pubk</em> as a possession factor.</p>
+<p>The PNS provides self-contained, short-lived <a href="../04-wallet-provider-backend/01-wallet-provider-backend.html#wallet-challenge-jwt">challenges</a> for replay protection. The WI uses the possession factor in a challenge-response pattern to authenticate and sign the account operation requests towards the PNS. Every request is signed by the possession factor itself, the PNS does not use session keys and does not store session state during an operation to reduce state for improved scalability. A challenge is one-time use and is only accepted for a single operation, therefore the PNS stores the challenges that were used in a request until they expire. As a consequence the WI cannot repeat a request, e.g. when a response was lost, but has to request a fresh challenge and create a new proof of possession.</p>
+<h2 id="71-pns-operations">7.1 PNS Operations<a class="headerlink" href="#71-pns-operations" title="Permanent link">¶</a></h2>
+<p>The PNS offers operations to manage the push notifications. The operations have different authentication requirements, as listed in table below:</p>
+<table>
+<thead>
+<tr>
+<th>Operation</th>
+<th>Authentication</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Create Account</td>
+<td>possession factor</td>
+<td>Create an account for a Wallet Instance by storing the initial <em>mpp_registration_token</em>, e.g. during wallet activation when the user opts in to push notifications.</td>
+</tr>
+<tr>
+<td>Update Account</td>
+<td>possession factor</td>
+<td>Update the <em>mpp_registration_token</em> stored for an existing account during the monthly renewal.</td>
+</tr>
+<tr>
+<td>Delete Account</td>
+<td>possession factor</td>
+<td>Delete the account and the stored <em>mpp_registration_token</em>, e.g. when the user disables push notifications.</td>
+</tr>
+<tr>
+<td>Send Push Notification</td>
+<td>internal (push notification queue)</td>
+<td>Deliver a push notification to the WI through the MPP upon a push notification event, e.g. to trigger the WI to self-lock.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="72-pns-data-flows">7.2 PNS Data Flows<a class="headerlink" href="#72-pns-data-flows" title="Permanent link">¶</a></h2>
+<p>This section described the data flow of the Push Notification Service Operations in a sequence diagram and a more detailed table. <em>Artifacts in italics</em> are further explained in the <a href="../02-architecture/02-data-register.html">data register</a> chapter.</p>
+<h3 id="721-create-update-and-delete-account">7.2.1 Create, Update and Delete Account<a class="headerlink" href="#721-create-update-and-delete-account" title="Permanent link">¶</a></h3>
+<p>The sequence diagram contains three flows marked as alternatives when they diverge:</p>
+<p>1) In the Create Account operation, the WI registers a new account by storing its initial <em>mpp_registration_token</em> at the PNS, e.g. during wallet activation when the user opts in to push notifications. The green section describes steps that are only relevant for this flow.
+2) In the Update Account operation, the WI refreshes the <em>mpp_registration_token</em> stored for an existing account during the monthly renewal. The green section describes steps that are only relevant for this flow.
+3) In the Delete Account operation, the WI requests the PNS to delete its account, e.g. because the user disabled push notifications in the app settings. After this operation, the PNS no longer holds any data for the WI and delivers no further push notifications to it until the WI creates a new account. The grey section describes steps that are only relevant for this flow.</p>
+<div class="puml-container"><div class="puml light" style="display: block"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" contentstyletype="text/css" data-diagram-type="SEQUENCE" height="1363px" preserveAspectRatio="xMidYMid meet" style="width:1298px;height:1363px;background:#FFFFFF;" version="1.1" viewBox="0 0 1298 1363" width="1298px" zoomAndPan="magnify" class="diagram"><title>Create, Update and Delete Account</title><defs></defs><g><text fill="#000000" font-family="sans-serif" font-size="14" font-weight="bold" lengthAdjust="spacing" textLength="278.8789" x="511.1006" y="27.9951">Create, Update and Delete Account</text><rect fill="#EEFFEE" height="75.3984" style="stroke:#000000;stroke-width:1.5;" width="1282.0801" x="10" y="152.3203"></rect><rect fill="#EEFFEE" height="197.8672" style="stroke:#000000;stroke-width:1.5;" width="432.2695" x="10" y="375.3828"></rect><rect fill="#EEEEEE" height="90.2031" style="stroke:none;stroke-width:1;" width="432.2695" x="10" y="483.0469"></rect><rect fill="#EEFFEE" height="179.5391" style="stroke:#000000;stroke-width:1.5;" width="530.8154" x="311.4551" y="909.2422"></rect><rect fill="#EEFFEE" height="59.0703" style="stroke:none;stroke-width:1;" width="530.8154" x="311.4551" y="985.7734"></rect><rect fill="#EEEEEE" height="43.9375" style="stroke:none;stroke-width:1;" width="530.8154" x="311.4551" y="1044.8438"></rect><rect fill="#EEFFEE" height="146.4688" style="stroke:#000000;stroke-width:1.5;" width="418.9453" x="10" y="1131.9141"></rect><rect fill="#EEEEEE" height="72.0703" style="stroke:none;stroke-width:1;" width="418.9453" x="10" y="1206.3125"></rect><g><title>Wallet Instance . App .WI.</title><rect fill="#000000" fill-opacity="0.00000" height="1189.1953" width="8" x="114.3076" y="106.1875"></rect><line style="stroke:#181818;stroke-width:0.5;stroke-dasharray:5,5;" x1="118" x2="118" y1="106.1875" y2="1295.3828"></line></g><g><title>Push Notification Service .PNS.</title><rect fill="#000000" fill-opacity="0.00000" height="1189.1953" width="8" x="433.2695" y="106.1875"></rect><line style="stroke:#181818;stroke-width:0.5;stroke-dasharray:5,5;" x1="436.4551" x2="436.4551" y1="106.1875" y2="1295.3828"></line></g><g><title>PNS account database</title><rect fill="#000000" fill-opacity="0.00000" height="1189.1953" width="8" x="742.5786" y="106.1875"></rect><line style="stroke:#181818;stroke-width:0.5;stroke-dasharray:5,5;" x1="745.8867" x2="745.8867" y1="106.1875" y2="1295.3828"></line></g><g><title>Mobile Device</title><rect fill="#000000" fill-opacity="0.00000" height="1189.1953" width="8" x="937.853" y="106.1875"></rect><line style="stroke:#181818;stroke-width:0.5;stroke-dasharray:5,5;" x1="941.2705" x2="941.2705" y1="106.1875" y2="1295.3828"></line></g><g><title>Mobile Platform Provider .MPP.</title><rect fill="#000000" fill-opacity="0.00000" height="1189.1953" width="8" x="1162.7578" y="106.1875"></rect><line style="stroke:#181818;stroke-width:0.5;stroke-dasharray:5,5;" x1="1166.4355" x2="1166.4355" y1="106.1875" y2="1295.3828"></line></g><g class="participant participant-head" data-participant="wi"><rect fill="#E2E2F0" height="30.2969" rx="2.5" ry="2.5" style="stroke:#181818;stroke-width:0.5;" width="196.6152" x="20" y="74.8906"></rect><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="182.6152" x="27" y="94.8857">Wallet Instance / App (WI)</text></g><g class="participant participant-tail" data-participant="wi"><rect fill="#E2E2F0" height="30.2969" rx="2.5" ry="2.5" style="stroke:#181818;stroke-width:0.5;" width="196.6152" x="20" y="1294.3828"></rect><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="182.6152" x="27" y="1314.3779">Wallet Instance / App (WI)</text></g><g class="participant participant-head" data-participant="pns"><rect fill="#E2E2F0" height="30.2969" rx="2.5" ry="2.5" style="stroke:#181818;stroke-width:0.5;" width="231.6289" x="321.4551" y="74.8906"></rect><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="217.6289" x="328.4551" y="94.8857">Push Notification Service (PNS)</text></g><g class="participant participant-tail" data-participant="pns"><rect fill="#E2E2F0" height="30.2969" rx="2.5" ry="2.5" style="stroke:#181818;stroke-width:0.5;" width="231.6289" x="321.4551" y="1294.3828"></rect><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="217.6289" x="328.4551" y="1314.3779">Push Notification Service (PNS)</text></g><g class="participant participant-head" data-participant="db"><rect fill="#E2E2F0" height="30.2969" rx="2.5" ry="2.5" style="stroke:#181818;stroke-width:0.5;" width="171.3838" x="660.8867" y="74.8906"></rect><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="157.3838" x="667.8867" y="94.8857">PNS account database</text></g><g class="participant participant-tail" data-participant="db"><rect fill="#E2E2F0" height="30.2969" rx="2.5" ry="2.5" style="stroke:#181818;stroke-width:0.5;" width="171.3838" x="660.8867" y="1294.3828"></rect><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="157.3838" x="667.8867" y="1314.3779">PNS account database</text></g><g class="participant participant-head" data-participant="mdvm"><rect fill="#E2E2F0" height="62.8906" rx="2.5" ry="2.5" style="stroke:#181818;stroke-width:0.5;" width="199.165" x="842.2705" y="42.2969"></rect><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="98.2529" x="892.7266" y="62.292">Mobile Device</text><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="185.165" x="849.2705" y="78.5889">Vulnerability Management</text><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="55.4395" x="914.1333" y="94.8857">(MDVM)</text></g><g class="participant participant-tail" data-participant="mdvm"><rect fill="#E2E2F0" height="62.8906" rx="2.5" ry="2.5" style="stroke:#181818;stroke-width:0.5;" width="199.165" x="842.2705" y="1294.3828"></rect><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="98.2529" x="892.7266" y="1314.3779">Mobile Device</text><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="185.165" x="849.2705" y="1330.6748">Vulnerability Management</text><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="55.4395" x="914.1333" y="1346.9717">(MDVM)</text></g><g class="participant participant-head" data-participant="mpp"><rect fill="#E2E2F0" height="46.5938" rx="2.5" ry="2.5" style="stroke:#181818;stroke-width:0.5;" width="230.6445" x="1051.4355" y="58.5938"></rect><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="216.6445" x="1058.4355" y="78.5889">Mobile Platform Provider (MPP)</text><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="174.4531" x="1079.5313" y="94.8857">Push Notification Service</text></g><g class="participant participant-tail" data-participant="mpp"><rect fill="#E2E2F0" height="46.5938" rx="2.5" ry="2.5" style="stroke:#181818;stroke-width:0.5;" width="230.6445" x="1051.4355" y="1294.3828"></rect><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="216.6445" x="1058.4355" y="1314.3779">Mobile Platform Provider (MPP)</text><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="174.4531" x="1079.5313" y="1330.6748">Push Notification Service</text></g><g class="message" data-participant-1="wi" data-participant-2="mdvm"><polygon fill="#181818" points="129.3076,133.3203,119.3076,137.3203,129.3076,141.3203,125.3076,137.3203" style="stroke:#181818;stroke-width:1;"></polygon><polygon fill="#181818" points="929.853,133.3203,939.853,137.3203,929.853,141.3203,933.853,137.3203" style="stroke:#181818;stroke-width:1;"></polygon><line style="stroke:#181818;stroke-width:1;" x1="123.3076" x2="935.853" y1="137.3203" y2="137.3203"></line><text fill="#000000" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacing" textLength="39.019" x="429.9836" y="132.2544">(001)</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="51.7905" x="473.0027" y="132.2544">renewal</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="524.7932" y="132.2544">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="12.5303" x="528.9255" y="132.2544">of</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="541.4558" y="132.2544">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" font-style="italic" lengthAdjust="spacing" textLength="84.5889" x="545.5881" y="132.2544">mdvm_token</text></g><path d="M10,152.3203 L74.4429,152.3203 L74.4429,159.4531 L64.4429,169.4531 L10,169.4531 L10,152.3203" fill="#EEEEEE" style="stroke:#000000;stroke-width:1.5;"></path><rect fill="none" height="75.3984" style="stroke:#000000;stroke-width:1.5;" width="1282.0801" x="10" y="152.3203"></rect><text fill="#000000" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacing" textLength="19.4429" x="25" y="165.3872">alt</text><text fill="#000000" font-family="sans-serif" font-size="11" font-weight="bold" lengthAdjust="spacing" textLength="161.5142" x="89.4429" y="164.5308">[Create / Update Account]</text><g class="message" data-participant-1="wi" data-participant-2="mpp"><polygon fill="#181818" points="1154.7578,186.5859,1164.7578,190.5859,1154.7578,194.5859,1158.7578,190.5859" style="stroke:#181818;stroke-width:1;"></polygon><line style="stroke:#181818;stroke-width:1;" x1="118.3076" x2="1160.7578" y1="190.5859" y2="190.5859"></line><text fill="#000000" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacing" textLength="39.019" x="505.4292" y="185.52">(002)</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="50.4194" x="548.4482" y="185.52">register</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="598.8677" y="185.52">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="13.0635" x="603" y="185.52">at</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="616.0635" y="185.52">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="31.5034" x="620.1958" y="185.52">push</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="651.6992" y="185.52">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="73.106" x="655.8315" y="185.52">notification</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="728.9375" y="185.52">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="46.5664" x="733.0698" y="185.52">service</text></g><g class="message" data-participant-1="mpp" data-participant-2="wi"><polygon fill="#181818" points="129.3076,215.7188,119.3076,219.7188,129.3076,223.7188,125.3076,219.7188" style="stroke:#181818;stroke-width:1;"></polygon><line style="stroke:#181818;stroke-width:1;stroke-dasharray:2,2;" x1="123.3076" x2="1165.7578" y1="219.7188" y2="219.7188"></line><text fill="#000000" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacing" textLength="39.019" x="543.8865" y="214.6528">(003)</text><text fill="#000000" font-family="sans-serif" font-size="13" font-style="italic" lengthAdjust="spacing" textLength="154.2734" x="586.9055" y="214.6528">mpp_registration_token</text></g><g class="message" data-participant-1="wi" data-participant-2="pns"><polygon fill="#181818" points="425.2695,251.8516,435.2695,255.8516,425.2695,259.8516,429.2695,255.8516" style="stroke:#181818;stroke-width:1;"></polygon><line style="stroke:#181818;stroke-width:1;" x1="118.3076" x2="431.2695" y1="255.8516" y2="255.8516"></line><text fill="#000000" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacing" textLength="39.019" x="165.0664" y="250.7856">(004)</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="182.4253" x="208.0854" y="250.7856">&lt;/pnsChallengeEndpoint&gt;()</text></g><g class="message" data-participant-1="pns" data-participant-2="pns"><line style="stroke:#181818;stroke-width:1;" x1="437.2695" x2="479.2695" y1="318.25" y2="318.25"></line><line style="stroke:#181818;stroke-width:1;" x1="479.2695" x2="479.2695" y1="318.25" y2="331.25"></line><line style="stroke:#181818;stroke-width:1;" x1="438.2695" x2="479.2695" y1="331.25" y2="331.25"></line><polygon fill="#181818" points="448.2695,327.25,438.2695,331.25,448.2695,335.25,444.2695,331.25" style="stroke:#181818;stroke-width:1;"></polygon><text fill="#000000" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacing" textLength="39.019" x="444.2695" y="296.5513">(005)</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="58.8936" x="487.2886" y="279.9185">generate</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="546.1821" y="279.9185">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" font-style="italic" lengthAdjust="spacing" textLength="128.8701" x="550.3145" y="279.9185">pns_auth_challenge</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.3799" x="679.1846" y="279.9185">:</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="75.6577" x="547.5977" y="295.0513">sign(nonce,</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="75.1943" x="496.2961" y="310.1841">timestamp)</text><text fill="#000000" font-family="sans-serif" font-size="10" font-style="italic" lengthAdjust="spacing" textLength="103.0664" x="571.4905" y="313.8916">pns_challenge_symk</text></g><g class="message" data-participant-1="pns" data-participant-2="wi"><polygon fill="#181818" points="129.3076,356.3828,119.3076,360.3828,129.3076,364.3828,125.3076,360.3828" style="stroke:#181818;stroke-width:1;"></polygon><line style="stroke:#181818;stroke-width:1;stroke-dasharray:2,2;" x1="123.3076" x2="436.2695" y1="360.3828" y2="360.3828"></line><text fill="#000000" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacing" textLength="39.019" x="180.9514" y="355.3169">(006)</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="10.8926" x="223.9705" y="355.3169">&lt;</text><text fill="#000000" font-family="sans-serif" font-size="13" font-style="italic" lengthAdjust="spacing" textLength="128.8701" x="234.863" y="355.3169">pns_auth_challenge</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="10.8926" x="363.7332" y="355.3169">&gt;</text></g><path d="M10,375.3828 L74.4429,375.3828 L74.4429,382.5156 L64.4429,392.5156 L10,392.5156 L10,375.3828" fill="#EEEEEE" style="stroke:#000000;stroke-width:1.5;"></path><rect fill="none" height="197.8672" style="stroke:#000000;stroke-width:1.5;" width="432.2695" x="10" y="375.3828"></rect><text fill="#000000" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacing" textLength="19.4429" x="25" y="388.4497">alt</text><text fill="#000000" font-family="sans-serif" font-size="11" font-weight="bold" lengthAdjust="spacing" textLength="215.3755" x="89.4429" y="387.5933">[Create Account / Update Account]</text><g class="message" data-participant-1="wi" data-participant-2="wi"><line style="stroke:#181818;stroke-width:1;" x1="118.3076" x2="160.3076" y1="462.0469" y2="462.0469"></line><line style="stroke:#181818;stroke-width:1;" x1="160.3076" x2="160.3076" y1="462.0469" y2="475.0469"></line><line style="stroke:#181818;stroke-width:1;" x1="119.3076" x2="160.3076" y1="475.0469" y2="475.0469"></line><polygon fill="#181818" points="129.3076,471.0469,119.3076,475.0469,129.3076,479.0469,125.3076,475.0469" style="stroke:#181818;stroke-width:1;"></polygon><text fill="#000000" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacing" textLength="39.019" x="125.3076" y="432.7817">(007)</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="58.8936" x="210.0913" y="408.5825">generate</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="268.9849" y="408.5825">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" font-style="italic" lengthAdjust="spacing" textLength="111.0078" x="273.1172" y="408.5825">wi_pns_auth_pop</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.3799" x="384.125" y="408.5825">:</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="31.9478" x="216.823" y="423.7153">sign(</text><text fill="#000000" font-family="sans-serif" font-size="13" font-style="italic" lengthAdjust="spacing" textLength="128.8701" x="248.7708" y="423.7153">pns_auth_challenge</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="377.6409" y="423.7153">,</text><text fill="#000000" font-family="sans-serif" font-size="13" font-style="italic" lengthAdjust="spacing" textLength="84.5889" x="254.9375" y="438.8481">mdvm_token</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="339.5264" y="438.8481">,</text><text fill="#000000" font-family="sans-serif" font-size="13" font-style="italic" lengthAdjust="spacing" textLength="154.2734" x="168.3267" y="453.981">mpp_registration_token</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="5.0718" x="322.6001" y="453.981">)</text><text fill="#000000" font-family="sans-serif" font-size="10" font-style="italic" lengthAdjust="spacing" textLength="102.5977" x="327.6719" y="457.6885">wi_mdvm_auth_prvk</text></g><line style="stroke:#000000;stroke-width:1;stroke-dasharray:2,2;" x1="10" x2="442.2695" y1="484.0469" y2="484.0469"></line><text fill="#000000" font-family="sans-serif" font-size="11" font-weight="bold" lengthAdjust="spacing" textLength="104.457" x="15" y="494.2573">[Delete Account]</text><g class="message" data-participant-1="wi" data-participant-2="wi"><line style="stroke:#181818;stroke-width:1;" x1="118.3076" x2="160.3076" y1="552.25" y2="552.25"></line><line style="stroke:#181818;stroke-width:1;" x1="160.3076" x2="160.3076" y1="552.25" y2="565.25"></line><line style="stroke:#181818;stroke-width:1;" x1="119.3076" x2="160.3076" y1="565.25" y2="565.25"></line><polygon fill="#181818" points="129.3076,561.25,119.3076,565.25,129.3076,569.25,125.3076,565.25" style="stroke:#181818;stroke-width:1;"></polygon><text fill="#000000" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacing" textLength="39.019" x="125.3076" y="530.5513">(008)</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="58.8936" x="175.249" y="513.9185">generate</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="234.1426" y="513.9185">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" font-style="italic" lengthAdjust="spacing" textLength="111.0078" x="238.2749" y="513.9185">wi_pns_auth_pop</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.3799" x="349.2827" y="513.9185">:</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="31.9478" x="181.9807" y="529.0513">sign(</text><text fill="#000000" font-family="sans-serif" font-size="13" font-style="italic" lengthAdjust="spacing" textLength="128.8701" x="213.9285" y="529.0513">pns_auth_challenge</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="342.7986" y="529.0513">,</text><text fill="#000000" font-family="sans-serif" font-size="13" font-style="italic" lengthAdjust="spacing" textLength="84.5889" x="168.3267" y="544.1841">mdvm_token</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="5.0718" x="252.9155" y="544.1841">)</text><text fill="#000000" font-family="sans-serif" font-size="10" font-style="italic" lengthAdjust="spacing" textLength="102.5977" x="257.9873" y="547.8916">wi_mdvm_auth_prvk</text></g><g class="message" data-participant-1="wi" data-participant-2="pns"><polygon fill="#181818" points="425.2695,642.7813,435.2695,646.7813,425.2695,650.7813,429.2695,646.7813" style="stroke:#181818;stroke-width:1;"></polygon><line style="stroke:#181818;stroke-width:1;" x1="118.3076" x2="431.2695" y1="646.7813" y2="646.7813"></line><text fill="#000000" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacing" textLength="39.019" x="132.5474" y="619.0161">(009)</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="186.2656" x="175.5664" y="596.3169">&lt;/pnsRegistrationEndpoint&gt;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="361.832" y="596.3169">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="48.5532" x="365.9644" y="596.3169">(Create</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="414.5176" y="596.3169">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.3799" x="418.6499" y="596.3169">/</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="47.0806" x="236.0818" y="611.4497">Update</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="283.1624" y="611.4497">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="57.7891" x="287.2947" y="611.4497">Account)</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="345.0837" y="611.4497">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="13.2983" x="349.2161" y="611.4497">or</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="161.8081" x="192.4353" y="626.5825">&lt;/pnsDeletionEndpoint&gt;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="354.2434" y="626.5825">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="47.7852" x="358.3757" y="626.5825">(Delete</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="57.7891" x="207.7617" y="641.7153">Account)</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="265.5508" y="641.7153">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="5.0718" x="269.6831" y="641.7153">(</text><text fill="#000000" font-family="sans-serif" font-size="13" font-style="italic" lengthAdjust="spacing" textLength="111.0078" x="274.7549" y="641.7153">wi_pns_auth_pop</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="5.0718" x="385.7627" y="641.7153">)</text></g><g class="message" data-participant-1="pns" data-participant-2="pns"><line style="stroke:#181818;stroke-width:1;" x1="437.2695" x2="479.2695" y1="721.3125" y2="721.3125"></line><line style="stroke:#181818;stroke-width:1;" x1="479.2695" x2="479.2695" y1="721.3125" y2="734.3125"></line><line style="stroke:#181818;stroke-width:1;" x1="438.2695" x2="479.2695" y1="734.3125" y2="734.3125"></line><polygon fill="#181818" points="448.2695,730.3125,438.2695,734.3125,448.2695,738.3125,444.2695,734.3125" style="stroke:#181818;stroke-width:1;"></polygon><text fill="#000000" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacing" textLength="39.019" x="444.2695" y="693.5474">(010)</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="36.918" x="487.3774" y="670.8481">verify</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="524.2954" y="670.8481">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" font-style="italic" lengthAdjust="spacing" textLength="128.8701" x="528.4277" y="670.8481">pns_auth_challenge</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="657.2979" y="670.8481">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="30.5386" x="661.4302" y="670.8481">from</text><text fill="#000000" font-family="sans-serif" font-size="13" font-style="italic" lengthAdjust="spacing" textLength="111.0078" x="514.5454" y="685.981">wi_pns_auth_pop</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="625.5532" y="685.981">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="35.1152" x="629.6855" y="685.981">using</text><text fill="#000000" font-family="sans-serif" font-size="13" font-style="italic" lengthAdjust="spacing" textLength="133.9863" x="487.2886" y="701.1138">pns_challenge_symk</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="621.2749" y="701.1138">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="24.4575" x="625.4072" y="701.1138">and</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="649.8647" y="701.1138">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="38.0605" x="653.9971" y="701.1138">check</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="58.2524" x="546.9756" y="716.2466">one-time</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="605.228" y="716.2466">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="23.0103" x="609.3604" y="716.2466">use</text></g><g class="message" data-participant-1="pns" data-participant-2="pns"><line style="stroke:#181818;stroke-width:1;" x1="437.2695" x2="479.2695" y1="823.9766" y2="823.9766"></line><line style="stroke:#181818;stroke-width:1;" x1="479.2695" x2="479.2695" y1="823.9766" y2="836.9766"></line><line style="stroke:#181818;stroke-width:1;" x1="438.2695" x2="479.2695" y1="836.9766" y2="836.9766"></line><polygon fill="#181818" points="448.2695,832.9766,438.2695,836.9766,448.2695,840.9766,444.2695,836.9766" style="stroke:#181818;stroke-width:1;"></polygon><text fill="#000000" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacing" textLength="39.019" x="444.2695" y="788.645">(011)</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="36.918" x="527.8406" y="758.3794">verify</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="564.7585" y="758.3794">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" font-style="italic" lengthAdjust="spacing" textLength="84.5889" x="568.8909" y="758.3794">mdvm_token</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="653.4797" y="758.3794">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="27.5806" x="657.6121" y="758.3794">with</text><text fill="#000000" font-family="sans-serif" font-size="13" font-style="italic" lengthAdjust="spacing" textLength="157.4409" x="494.8423" y="773.5122">mdvm_attestation_pubk</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="652.2832" y="773.5122">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="13.0508" x="656.4155" y="773.5122">to</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="669.4663" y="773.5122">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="44.5923" x="673.5986" y="773.5122">ensure</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="42.7007" x="491.916" y="788.645">device</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="534.6167" y="788.645">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="78.0381" x="538.749" y="788.645">authenticity</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="616.7871" y="788.645">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="24.4575" x="620.9194" y="788.645">and</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="645.377" y="788.645">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="54.9453" x="649.5093" y="788.645">integrity</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="704.4546" y="788.645">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="12.5303" x="708.5869" y="788.645">of</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="21.3345" x="487.2886" y="803.7778">the</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="508.623" y="803.7778">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="20.8203" x="512.7554" y="803.7778">WI,</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="533.5757" y="803.7778">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="24.4575" x="537.708" y="803.7778">and</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="562.1655" y="803.7778">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="46.3442" x="566.2979" y="803.7778">extract</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="612.6421" y="803.7778">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" font-style="italic" lengthAdjust="spacing" textLength="80.3804" x="616.7744" y="803.7778">mdvm_wi_id</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="697.1548" y="803.7778">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="24.4575" x="701.2871" y="803.7778">and</text><text fill="#000000" font-family="sans-serif" font-size="13" font-style="italic" lengthAdjust="spacing" textLength="136.8301" x="538.1016" y="818.9106">wi_mdvm_auth_pubk</text></g><g class="message" data-participant-1="pns" data-participant-2="pns"><line style="stroke:#181818;stroke-width:1;" x1="437.2695" x2="479.2695" y1="881.2422" y2="881.2422"></line><line style="stroke:#181818;stroke-width:1;" x1="479.2695" x2="479.2695" y1="881.2422" y2="894.2422"></line><line style="stroke:#181818;stroke-width:1;" x1="438.2695" x2="479.2695" y1="894.2422" y2="894.2422"></line><polygon fill="#181818" points="448.2695,890.2422,438.2695,894.2422,448.2695,898.2422,444.2695,894.2422" style="stroke:#181818;stroke-width:1;"></polygon><text fill="#000000" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacing" textLength="39.019" x="444.2695" y="868.6099">(012)</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="36.918" x="487.2886" y="861.0435">verify</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="524.2065" y="861.0435">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" font-style="italic" lengthAdjust="spacing" textLength="111.0078" x="528.3389" y="861.0435">wi_pns_auth_pop</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="639.3467" y="861.0435">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="35.1152" x="643.479" y="861.0435">using</text><text fill="#000000" font-family="sans-serif" font-size="13" font-style="italic" lengthAdjust="spacing" textLength="136.8301" x="514.5264" y="876.1763">wi_mdvm_auth_pubk</text></g><path d="M311.4551,909.2422 L375.8979,909.2422 L375.8979,916.375 L365.8979,926.375 L311.4551,926.375 L311.4551,909.2422" fill="#EEEEEE" style="stroke:#000000;stroke-width:1.5;"></path><rect fill="none" height="179.5391" style="stroke:#000000;stroke-width:1.5;" width="530.8154" x="311.4551" y="909.2422"></rect><text fill="#000000" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacing" textLength="19.4429" x="326.4551" y="922.3091">alt</text><text fill="#000000" font-family="sans-serif" font-size="11" font-weight="bold" lengthAdjust="spacing" textLength="105.0156" x="390.8979" y="921.4526">[Create Account]</text><g class="message" data-participant-1="pns" data-participant-2="db"><polygon fill="#181818" points="734.5786,973.7734,744.5786,977.7734,734.5786,981.7734,738.5786,977.7734" style="stroke:#181818;stroke-width:1;"></polygon><line style="stroke:#181818;stroke-width:1;" x1="437.2695" x2="740.5786" y1="977.7734" y2="977.7734"></line><text fill="#000000" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacing" textLength="39.019" x="449.2695" y="957.5747">(013)</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="41.5518" x="492.2886" y="942.4419">create</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="533.8403" y="942.4419">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="51.7905" x="537.9727" y="942.4419">account</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="589.7632" y="942.4419">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="27.5806" x="593.8955" y="942.4419">with</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="621.4761" y="942.4419">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" font-style="italic" lengthAdjust="spacing" textLength="80.3804" x="625.6084" y="942.4419">mdvm_wi_id</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="705.9888" y="942.4419">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="24.4575" x="710.1211" y="942.4419">and</text><text fill="#000000" font-family="sans-serif" font-size="13" font-style="italic" lengthAdjust="spacing" textLength="154.2734" x="507.707" y="957.5747">mpp_registration_token</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="661.9805" y="957.5747">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="27.5806" x="666.1128" y="957.5747">with</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="693.6934" y="957.5747">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="21.3345" x="697.8257" y="957.5747">the</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="70.1226" x="578.3723" y="972.7075">timestamp</text></g><line style="stroke:#000000;stroke-width:1;stroke-dasharray:2,2;" x1="311.4551" x2="842.2705" y1="986.7734" y2="986.7734"></line><text fill="#000000" font-family="sans-serif" font-size="11" font-weight="bold" lengthAdjust="spacing" textLength="108.7378" x="316.4551" y="996.9839">[Update Account]</text><g class="message" data-participant-1="pns" data-participant-2="db"><polygon fill="#181818" points="734.5786,1032.8438,744.5786,1036.8438,734.5786,1040.8438,738.5786,1036.8438" style="stroke:#181818;stroke-width:1;"></polygon><line style="stroke:#181818;stroke-width:1;" x1="437.2695" x2="740.5786" y1="1036.8438" y2="1036.8438"></line><text fill="#000000" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacing" textLength="39.019" x="454.0144" y="1024.2114">(014)</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="45.8047" x="497.0334" y="1016.645">update</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="542.8381" y="1016.645">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" font-style="italic" lengthAdjust="spacing" textLength="154.2734" x="546.9705" y="1016.645">mpp_registration_token</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="701.2439" y="1016.645">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="24.4575" x="705.3762" y="1016.645">and</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="21.3345" x="512.3789" y="1031.7778">the</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="533.7134" y="1031.7778">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="70.1226" x="537.8457" y="1031.7778">timestamp</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="607.9683" y="1031.7778">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="17.875" x="612.1006" y="1031.7778">for</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="629.9756" y="1031.7778">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" font-style="italic" lengthAdjust="spacing" textLength="80.3804" x="634.1079" y="1031.7778">mdvm_wi_id</text></g><line style="stroke:#000000;stroke-width:1;stroke-dasharray:2,2;" x1="311.4551" x2="842.2705" y1="1045.8438" y2="1045.8438"></line><text fill="#000000" font-family="sans-serif" font-size="11" font-weight="bold" lengthAdjust="spacing" textLength="104.457" x="316.4551" y="1056.0542">[Delete Account]</text><g class="message" data-participant-1="pns" data-participant-2="db"><polygon fill="#181818" points="734.5786,1076.7813,744.5786,1080.7813,734.5786,1084.7813,738.5786,1080.7813" style="stroke:#181818;stroke-width:1;"></polygon><line style="stroke:#181818;stroke-width:1;" x1="437.2695" x2="740.5786" y1="1080.7813" y2="1080.7813"></line><text fill="#000000" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacing" textLength="39.019" x="468.7156" y="1075.7153">(015)</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="40.9551" x="511.7346" y="1075.7153">delete</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="552.6897" y="1075.7153">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="51.7905" x="556.822" y="1075.7153">account</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="608.6125" y="1075.7153">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="17.875" x="612.7449" y="1075.7153">for</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="630.6199" y="1075.7153">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" font-style="italic" lengthAdjust="spacing" textLength="80.3804" x="634.7522" y="1075.7153">mdvm_wi_id</text></g><g class="message" data-participant-1="pns" data-participant-2="wi"><polygon fill="#181818" points="129.3076,1112.9141,119.3076,1116.9141,129.3076,1120.9141,125.3076,1116.9141" style="stroke:#181818;stroke-width:1;"></polygon><line style="stroke:#181818;stroke-width:1;stroke-dasharray:2,2;" x1="123.3076" x2="436.2695" y1="1116.9141" y2="1116.9141"></line><text fill="#000000" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacing" textLength="39.019" x="248.5381" y="1111.8481">(016)</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="15.4819" x="291.5571" y="1111.8481">ok</text></g><path d="M10,1131.9141 L74.4429,1131.9141 L74.4429,1139.0469 L64.4429,1149.0469 L10,1149.0469 L10,1131.9141" fill="#EEEEEE" style="stroke:#000000;stroke-width:1.5;"></path><rect fill="none" height="146.4688" style="stroke:#000000;stroke-width:1.5;" width="418.9453" x="10" y="1131.9141"></rect><text fill="#000000" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacing" textLength="19.4429" x="25" y="1144.981">alt</text><text fill="#000000" font-family="sans-serif" font-size="11" font-weight="bold" lengthAdjust="spacing" textLength="219.2051" x="89.4429" y="1144.1245">[Create Account /  Update Account]</text><g class="message" data-participant-1="wi" data-participant-2="wi"><line style="stroke:#181818;stroke-width:1;" x1="118.3076" x2="160.3076" y1="1185.3125" y2="1185.3125"></line><line style="stroke:#181818;stroke-width:1;" x1="160.3076" x2="160.3076" y1="1185.3125" y2="1198.3125"></line><line style="stroke:#181818;stroke-width:1;" x1="119.3076" x2="160.3076" y1="1198.3125" y2="1198.3125"></line><polygon fill="#181818" points="129.3076,1194.3125,119.3076,1198.3125,129.3076,1202.3125,125.3076,1198.3125" style="stroke:#181818;stroke-width:1;"></polygon><text fill="#000000" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacing" textLength="39.019" x="125.3076" y="1172.6802">(017)</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="33.1665" x="168.3267" y="1165.1138">store</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="201.4932" y="1165.1138">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="21.3345" x="205.6255" y="1165.1138">the</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="226.96" y="1165.1138">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="70.1226" x="231.0923" y="1165.1138">timestamp</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="301.2148" y="1165.1138">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="12.5303" x="305.3472" y="1165.1138">of</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="317.8774" y="1165.1138">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="21.3345" x="322.0098" y="1165.1138">the</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="75.2896" x="218.1907" y="1180.2466">registration</text></g><line style="stroke:#000000;stroke-width:1;stroke-dasharray:2,2;" x1="10" x2="428.9453" y1="1207.3125" y2="1207.3125"></line><text fill="#000000" font-family="sans-serif" font-size="11" font-weight="bold" lengthAdjust="spacing" textLength="104.457" x="15" y="1217.5229">[Delete Account]</text><g class="message" data-participant-1="wi" data-participant-2="wi"><line style="stroke:#181818;stroke-width:1;" x1="118.3076" x2="160.3076" y1="1257.3828" y2="1257.3828"></line><line style="stroke:#181818;stroke-width:1;" x1="160.3076" x2="160.3076" y1="1257.3828" y2="1270.3828"></line><line style="stroke:#181818;stroke-width:1;" x1="119.3076" x2="160.3076" y1="1270.3828" y2="1270.3828"></line><polygon fill="#181818" points="129.3076,1266.3828,119.3076,1270.3828,129.3076,1274.3828,125.3076,1270.3828" style="stroke:#181818;stroke-width:1;"></polygon><text fill="#000000" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacing" textLength="39.019" x="125.3076" y="1244.7505">(018)</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="40.9551" x="168.3267" y="1237.1841">delete</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="209.2817" y="1237.1841">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="21.3345" x="213.4141" y="1237.1841">the</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="234.7485" y="1237.1841">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="41.5962" x="238.8809" y="1237.1841">locally</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="280.4771" y="1237.1841">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="41.4185" x="284.6094" y="1237.1841">stored</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="326.0278" y="1237.1841">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="70.1226" x="330.1602" y="1237.1841">timestamp</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="400.2827" y="1237.1841">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="12.5303" x="404.415" y="1237.1841">of</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="21.3345" x="242.2578" y="1252.3169">the</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="263.5923" y="1252.3169">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="75.2896" x="267.7246" y="1252.3169">registration</text></g></g></svg></div></div>
+
+<p>The following table describes the steps of the sequence diagram in more detail:</p>
+<table>
+<thead>
+<tr>
+<th>No</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>001</td>
+<td>The WI determines if its most recent <em>mdvm_token</em> is still valid. If the <em>mdvm_token</em> is not up-to-date, the WI may fetch a fresh one from the MDVM endpoint using the renewal flow for either <a href="../06-mdvm/02-mdvm-android.html#renewal-of-mdvm-token">Android</a> or <a href="../06-mdvm/02-mdvm-ios.html#renewal-of-mdvm-token">iOS</a>.</td>
+</tr>
+<tr>
+<td>002 - 003</td>
+<td><strong>Steps 002 - 003 only occur in the Create Account and Update Account operations</strong> <br> The WI registers with the Mobile Platform Provider's (MPP) push notification service and receives an <em>mpp_registration_token</em> that uniquely identifies this WI to the push notification system. The token is generated, persisted and managed by the platform, which provides the current token on request and may rotate it by itself, so the WI does not store the <em>mpp_registration_token</em> itself and performs this step not only during wallet activation, but also as part of the monthly renewal during <a href="../03-data-flows/11-wallet-activation.html#subsequent-start-up">subsequent start-ups</a>, which also picks up a token rotated by the platform. The WI keeps the automatic initialization of the MPP's SDK disabled, so that the SDK only contacts the MPP when the WI requests the token.</td>
+</tr>
+<tr>
+<td>004 - 006</td>
+<td>The WI requests a challenge from the PNS challenge endpoint using an HTTP POST request, the request is unauthenticated. The PNS generates a JSON structure containing a random nonce and a timestamp of the current time and MACs it using a symmetric key (<em>pns_challenge_symk</em>) as a JSON Web Token (JWT), the resulting structure is the <em>pns_auth_challenge</em>. The PNS responds to the WI with the <em>pns_auth_challenge</em> in the HTTP payload. The WI uses the challenge as an opaque string and does not evaluate the JWT claims. The PNS does not store the challenge after creation, it only stores challenges when being used in a request to enforce its one-time use.</td>
+</tr>
+<tr>
+<td>007</td>
+<td><strong>Step 007 only occurs in the Create Account and Update Account operations</strong> <br> The WI computes a proof of possession by signing the payload of <em>pns_auth_challenge</em> for freshness and to enable replay protection, the <em>mdvm_token</em> to ensure authenticity and integrity of the WI and to identify it by the <em>mdvm_wi_id</em> it contains, and the <em>mpp_registration_token</em> to bind the new or renewed push notification token to this authenticated request, with the possession factor <em>wi_mdvm_auth_prvk</em>. The resulting structure is called <em>wi_pns_auth_pop</em>.</td>
+</tr>
+<tr>
+<td>008</td>
+<td><strong>Step 008 only occurs in the Delete Account operation</strong> <br> The WI computes a proof of possession by signing the payload of <em>pns_auth_challenge</em> for freshness and to enable replay protection and the <em>mdvm_token</em> to ensure authenticity and integrity of the WI and to identify it by the <em>mdvm_wi_id</em> it contains, with the possession factor <em>wi_mdvm_auth_prvk</em>. The resulting structure is called <em>wi_pns_auth_pop</em>.</td>
+</tr>
+<tr>
+<td>009</td>
+<td>The WI requests the PNS to create, update or delete the account by sending <em>wi_pns_auth_pop</em> to the respective endpoint. The Create Account and Update Account operations share the registration endpoint: the PNS creates an account if none exists for the <em>mdvm_wi_id</em> contained in the <em>mdvm_token</em>, and updates the existing account otherwise. The Delete Account operation uses a dedicated deletion endpoint. The request is authenticated.</td>
+</tr>
+<tr>
+<td>010</td>
+<td>The PNS verifies the self-contained <em>pns_auth_challenge</em> included in the <em>wi_pns_auth_pop</em> using its symmetric key (<em>pns_challenge_symk</em>) and validating that the timestamp is within a valid time interval as specified in the <a href="../02-architecture/03-cryptography.html#233-token-lifecycle">token lifecycle section of the cryptography chapter</a>. The PNS maintains a database to enforce one-time use of the <em>pns_auth_challenge</em>: it validates a new challenge is not yet in the database, then it inserts the new challenge, the challenge is then removed from the database after its expiration. This step ensures replay protection within and beyond the valid time interval of the challenge.</td>
+</tr>
+<tr>
+<td>011</td>
+<td>The PNS validates the security posture of the WI by verifying the <em>mdvm_token</em> with <em>mdvm_attestation_pubk</em> and checks that it is still valid. The PNS has a trusted, out-of-band mechanism towards the MDVM to fetch the valid <em>mdvm_attestation_pubk</em>. The PNS also extracts the identifier <em>mdvm_wi_id</em> and the public key <em>wi_mdvm_auth_pubk</em> directly from the verified <em>mdvm_token</em>, without a prior database lookup: the MDVM's signature already binds both together.</td>
+</tr>
+<tr>
+<td>012</td>
+<td>The PNS verifies the signature of the received proof of possession (<em>wi_pns_auth_pop</em>) for the WI's possession factor using the extracted <em>wi_mdvm_auth_pubk</em>.</td>
+</tr>
+<tr>
+<td>013</td>
+<td><strong>Step 013 only occurs in the Create Account operation</strong> <br> The PNS creates a new account with <em>mdvm_wi_id</em> and the <em>mpp_registration_token</em> together with the timestamp of the registration in the <a href="#73-pns-account-database">PNS account database</a>.</td>
+</tr>
+<tr>
+<td>014</td>
+<td><strong>Step 014 only occurs in the Update Account operation</strong> <br> The PNS updates the <em>mpp_registration_token</em> and the timestamp of the registration for the existing account identified by <em>mdvm_wi_id</em> in the <a href="#73-pns-account-database">PNS account database</a>.</td>
+</tr>
+<tr>
+<td>015</td>
+<td><strong>Step 015 only occurs in the Delete Account operation</strong> <br> The PNS deletes the account and the stored <em>mpp_registration_token</em> for the authenticated <em>mdvm_wi_id</em> from the <a href="#73-pns-account-database">PNS account database</a>. If no account was found (e.g. the user never opted in), the operation still responds successfully.</td>
+</tr>
+<tr>
+<td>016</td>
+<td>The PNS responds to the WI confirming that the operation was successful.</td>
+</tr>
+<tr>
+<td>017</td>
+<td><strong>Step 017 only occurs in the Create Account and Update Account operations</strong> <br> The WI stores the timestamp of the registration locally to determine when the monthly renewal is due.</td>
+</tr>
+<tr>
+<td>018</td>
+<td><strong>Step 018 only occurs in the Delete Account operation</strong> <br> The WI deletes the locally stored timestamp of the registration.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="722-send-push-notification">7.2.2 Send Push Notification<a class="headerlink" href="#722-send-push-notification" title="Permanent link">¶</a></h3>
+<p>In the Send Push Notification operation, the PNS delivers a push notification to a Wallet Instance through the push notification service of the Mobile Platform Provider (MPP). The operation is not exposed as an endpoint towards the WI; it consumes push notification events that other backend services publish to the <a href="../08-message-queue/01-message-queue.html#82-push-notification-queue">push notification queue</a>, e.g. the MDVM's <a href="../06-mdvm/02-mdvm-flows.html#623-revoke-account">Revoke Account</a> operation to trigger the <a href="../03-data-flows/13-wallet-revocation.html#wallet-instance-self-locking">Wallet Instance self-locking</a>. This decouples the triggering operation from the delivery to the external MPP infrastructure.</p>
+<p>Push notifications for wallet self-lock must be configured to have the <a href="https://firebase.google.com/docs/cloud-messaging/customize-messages/setting-message-priority">highest priority</a> of being delivered to the WI, so that the triggering instruction reaches the WI with the highest probability, e.g. to enforce the <a href="../03-data-flows/13-wallet-revocation.html#wallet-instance-self-locking">Wallet Instance self-locking</a> with the least possible delay. The following settings should be used:</p>
+<ul>
+<li><code>notification</code> - FCM and APNs are very clear that high priority notifications are meant as user visible content, therefore the push notification should include the <code>notification</code> key and contain a short message to inform the user about the triggering event, e.g. a wallet revocation</li>
+<li><code>data</code> - custom data containing a machine-readable operation code instructing the WI which action to perform, e.g. to confirm a revocation</li>
+<li>Android:<ul>
+<li><code>priority</code> - Set priority to <code>high</code></li>
+</ul>
+</li>
+<li>iOS:<ul>
+<li><code>apns-push-type</code> - Set to <code>alert</code>, this results in a user-visible message and ensures high priority</li>
+<li><code>apns-priority</code> - Set priority to <code>10</code> to ensure the message is sent immediately and bypasses power-saving delays</li>
+<li><code>mutable-content</code> - Set to <code>1</code> to give the WI can process the request before display through a NotificationServiceExtension</li>
+</ul>
+</li>
+</ul>
+<div class="puml-container"><div class="puml light" style="display: block"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" contentstyletype="text/css" data-diagram-type="SEQUENCE" height="487px" preserveAspectRatio="xMidYMid meet" style="width:1340px;height:487px;background:#FFFFFF;" version="1.1" viewBox="0 0 1340 487" width="1340px" zoomAndPan="magnify" class="diagram"><title>Send Push Notification</title><defs></defs><g><text fill="#000000" font-family="sans-serif" font-size="14" font-weight="bold" lengthAdjust="spacing" textLength="180.3799" x="581.2134" y="27.9951">Send Push Notification</text><rect fill="none" height="149.6016" style="stroke:#000000;stroke-width:1.5;" width="1323.8066" x="10" y="268.8203"></rect><g><title>Message Queue .MQ.</title><rect fill="#000000" fill-opacity="0.00000" height="345.5313" width="8" x="101.1372" y="89.8906"></rect><line style="stroke:#181818;stroke-width:0.5;stroke-dasharray:5,5;" x1="105" x2="105" y1="89.8906" y2="435.4219"></line></g><g><title>Push Notification Service .PNS.</title><rect fill="#000000" fill-opacity="0.00000" height="345.5313" width="8" x="392.0762" y="89.8906"></rect><line style="stroke:#181818;stroke-width:0.5;stroke-dasharray:5,5;" x1="395.2617" x2="395.2617" y1="89.8906" y2="435.4219"></line></g><g><title>PNS account database</title><rect fill="#000000" fill-opacity="0.00000" height="345.5313" width="8" x="706.584" y="89.8906"></rect><line style="stroke:#181818;stroke-width:0.5;stroke-dasharray:5,5;" x1="709.8921" x2="709.8921" y1="89.8906" y2="435.4219"></line></g><g><title>Mobile Platform Provider .MPP.</title><rect fill="#000000" fill-opacity="0.00000" height="345.5313" width="8" x="917.5981" y="89.8906"></rect><line style="stroke:#181818;stroke-width:0.5;stroke-dasharray:5,5;" x1="921.2759" x2="921.2759" y1="89.8906" y2="435.4219"></line></g><g><title>Wallet Instance . App .WI.</title><rect fill="#000000" fill-opacity="0.00000" height="345.5313" width="8" x="1221.499" y="89.8906"></rect><line style="stroke:#181818;stroke-width:0.5;stroke-dasharray:5,5;" x1="1225.1914" x2="1225.1914" y1="89.8906" y2="435.4219"></line></g><g class="participant participant-head" data-participant="mq"><path d="M25,63.5938 L185.2744,63.5938 C190.2744,63.5938 190.2744,76.7422 190.2744,76.7422 C190.2744,76.7422 190.2744,89.8906 185.2744,89.8906 L25,89.8906 C20,89.8906 20,76.7422 20,76.7422 C20,76.7422 20,63.5938 25,63.5938" fill="#E2E2F0" style="stroke:#181818;stroke-width:0.5;"></path><path d="M185.2744,63.5938 C180.2744,63.5938 180.2744,76.7422 180.2744,76.7422 C180.2744,89.8906 185.2744,89.8906 185.2744,89.8906" fill="none" style="stroke:#181818;stroke-width:0.5;"></path><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="150.2744" x="25" y="81.5889">Message Queue (MQ)</text></g><g class="participant participant-tail" data-participant="mq"><path d="M25,434.4219 L185.2744,434.4219 C190.2744,434.4219 190.2744,447.5703 190.2744,447.5703 C190.2744,447.5703 190.2744,460.7188 185.2744,460.7188 L25,460.7188 C20,460.7188 20,447.5703 20,447.5703 C20,447.5703 20,434.4219 25,434.4219" fill="#E2E2F0" style="stroke:#181818;stroke-width:0.5;"></path><path d="M185.2744,434.4219 C180.2744,434.4219 180.2744,447.5703 180.2744,447.5703 C180.2744,460.7188 185.2744,460.7188 185.2744,460.7188" fill="none" style="stroke:#181818;stroke-width:0.5;"></path><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="150.2744" x="25" y="452.417">Message Queue (MQ)</text></g><g class="participant participant-head" data-participant="pns"><rect fill="#E2E2F0" height="30.2969" rx="2.5" ry="2.5" style="stroke:#181818;stroke-width:0.5;" width="231.6289" x="280.2617" y="58.5938"></rect><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="217.6289" x="287.2617" y="78.5889">Push Notification Service (PNS)</text></g><g class="participant participant-tail" data-participant="pns"><rect fill="#E2E2F0" height="30.2969" rx="2.5" ry="2.5" style="stroke:#181818;stroke-width:0.5;" width="231.6289" x="280.2617" y="434.4219"></rect><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="217.6289" x="287.2617" y="454.417">Push Notification Service (PNS)</text></g><g class="participant participant-head" data-participant="db"><rect fill="#E2E2F0" height="30.2969" rx="2.5" ry="2.5" style="stroke:#181818;stroke-width:0.5;" width="171.3838" x="624.8921" y="58.5938"></rect><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="157.3838" x="631.8921" y="78.5889">PNS account database</text></g><g class="participant participant-tail" data-participant="db"><rect fill="#E2E2F0" height="30.2969" rx="2.5" ry="2.5" style="stroke:#181818;stroke-width:0.5;" width="171.3838" x="624.8921" y="434.4219"></rect><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="157.3838" x="631.8921" y="454.417">PNS account database</text></g><g class="participant participant-head" data-participant="mpp"><rect fill="#E2E2F0" height="46.5938" rx="2.5" ry="2.5" style="stroke:#181818;stroke-width:0.5;" width="230.6445" x="806.2759" y="42.2969"></rect><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="216.6445" x="813.2759" y="62.292">Mobile Platform Provider (MPP)</text><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="174.4531" x="834.3716" y="78.5889">Push Notification Service</text></g><g class="participant participant-tail" data-participant="mpp"><rect fill="#E2E2F0" height="46.5938" rx="2.5" ry="2.5" style="stroke:#181818;stroke-width:0.5;" width="230.6445" x="806.2759" y="434.4219"></rect><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="216.6445" x="813.2759" y="454.417">Mobile Platform Provider (MPP)</text><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="174.4531" x="834.3716" y="470.7139">Push Notification Service</text></g><g class="participant participant-head" data-participant="wi"><rect fill="#E2E2F0" height="30.2969" rx="2.5" ry="2.5" style="stroke:#181818;stroke-width:0.5;" width="196.6152" x="1127.1914" y="58.5938"></rect><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="182.6152" x="1134.1914" y="78.5889">Wallet Instance / App (WI)</text></g><g class="participant participant-tail" data-participant="wi"><rect fill="#E2E2F0" height="30.2969" rx="2.5" ry="2.5" style="stroke:#181818;stroke-width:0.5;" width="196.6152" x="1127.1914" y="434.4219"></rect><text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="182.6152" x="1134.1914" y="454.417">Wallet Instance / App (WI)</text></g><g class="message" data-participant-1="mq" data-participant-2="pns"><polygon fill="#181818" points="384.0762,132.1563,394.0762,136.1563,384.0762,140.1563,388.0762,136.1563" style="stroke:#181818;stroke-width:1;"></polygon><line style="stroke:#181818;stroke-width:1;" x1="105.1372" x2="390.0762" y1="136.1563" y2="136.1563"></line><text fill="#000000" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacing" textLength="39.019" x="126.5127" y="123.5239">(001)</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="33.0586" x="199.1499" y="115.9575">fetch</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="232.2085" y="115.9575">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="31.5034" x="236.3408" y="115.9575">push</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="267.8442" y="115.9575">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="73.106" x="271.9766" y="115.9575">notification</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="42.0977" x="169.5317" y="131.0903">event(</text><text fill="#000000" font-family="sans-serif" font-size="13" font-style="italic" lengthAdjust="spacing" textLength="80.3804" x="211.6294" y="131.0903">mdvm_wi_id</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="292.0098" y="131.0903">,</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="296.1421" y="131.0903">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="74.4263" x="300.2744" y="131.0903">instruction)</text></g><g class="message" data-participant-1="pns" data-participant-2="db"><polygon fill="#181818" points="407.0762,176.4219,397.0762,180.4219,407.0762,184.4219,403.0762,180.4219" style="stroke:#181818;stroke-width:1;"></polygon><polygon fill="#181818" points="698.584,176.4219,708.584,180.4219,698.584,184.4219,702.584,180.4219" style="stroke:#181818;stroke-width:1;"></polygon><line style="stroke:#181818;stroke-width:1;" x1="401.0762" x2="704.584" y1="180.4219" y2="180.4219"></line><text fill="#000000" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacing" textLength="39.019" x="408.0762" y="167.7896">(002)</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="43.5386" x="451.0952" y="160.2231">lookup</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="494.6338" y="160.2231">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" font-style="italic" lengthAdjust="spacing" textLength="154.2734" x="498.7661" y="160.2231">mpp_registration_token</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="653.0396" y="160.2231">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="15.9453" x="657.1719" y="160.2231">by</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="673.1172" y="160.2231">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="21.3345" x="677.2495" y="160.2231">the</text><text fill="#000000" font-family="sans-serif" font-size="13" font-style="italic" lengthAdjust="spacing" textLength="80.3804" x="534.6494" y="175.356">mdvm_wi_id</text></g><g class="message" data-participant-1="pns" data-participant-2="mpp"><polygon fill="#181818" points="909.5981,220.6875,919.5981,224.6875,909.5981,228.6875,913.5981,224.6875" style="stroke:#181818;stroke-width:1;"></polygon><line style="stroke:#181818;stroke-width:1;" x1="396.0762" x2="915.5981" y1="224.6875" y2="224.6875"></line><text fill="#000000" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacing" textLength="39.019" x="516.3096" y="212.0552">(003)</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="31.2622" x="608.2786" y="204.4888">send</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="639.5408" y="204.4888">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="31.5034" x="643.6731" y="204.4888">push</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="675.1765" y="204.4888">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="73.106" x="679.3088" y="204.4888">notification</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="5.0718" x="559.3286" y="219.6216">(</text><text fill="#000000" font-family="sans-serif" font-size="13" font-style="italic" lengthAdjust="spacing" textLength="154.2734" x="564.4004" y="219.6216">mpp_registration_token</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="718.6738" y="219.6216">,</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="722.8062" y="219.6216">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="74.4263" x="726.9385" y="219.6216">instruction)</text></g><g class="message" data-participant-1="mpp" data-participant-2="pns"><polygon fill="#181818" points="407.0762,249.8203,397.0762,253.8203,407.0762,257.8203,403.0762,253.8203" style="stroke:#181818;stroke-width:1;"></polygon><line style="stroke:#181818;stroke-width:1;" x1="401.0762" x2="920.5981" y1="253.8203" y2="253.8203"></line><text fill="#000000" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacing" textLength="39.019" x="607.2715" y="248.7544">(004)</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="15.4819" x="650.2905" y="248.7544">ok</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="665.7725" y="248.7544">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.3799" x="669.9048" y="248.7544">/</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="674.2847" y="248.7544">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="31.9858" x="678.417" y="248.7544">error</text></g><path d="M10,268.8203 L74.4429,268.8203 L74.4429,275.9531 L64.4429,285.9531 L10,285.9531 L10,268.8203" fill="#EEEEEE" style="stroke:#000000;stroke-width:1.5;"></path><rect fill="none" height="149.6016" style="stroke:#000000;stroke-width:1.5;" width="1323.8066" x="10" y="268.8203"></rect><text fill="#000000" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacing" textLength="19.4429" x="25" y="281.8872">alt</text><text fill="#000000" font-family="sans-serif" font-size="11" font-weight="bold" lengthAdjust="spacing" textLength="24.9272" x="89.4429" y="281.0308">[ok]</text><g class="message" data-participant-1="pns" data-participant-2="mq"><polygon fill="#181818" points="116.1372,318.2188,106.1372,322.2188,116.1372,326.2188,112.1372,322.2188" style="stroke:#181818;stroke-width:1;"></polygon><line style="stroke:#181818;stroke-width:1;" x1="110.1372" x2="395.0762" y1="322.2188" y2="322.2188"></line><text fill="#000000" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacing" textLength="39.019" x="117.1372" y="309.5864">(005)</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="85.5791" x="160.1563" y="302.02">acknowledge</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="245.7354" y="302.02">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="21.3345" x="249.8677" y="302.02">the</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="271.2021" y="302.02">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="31.5034" x="275.3345" y="302.02">push</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="306.8379" y="302.02">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="73.106" x="310.9702" y="302.02">notification</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="37.0259" x="253.6033" y="317.1528">event</text></g><g class="message" data-participant-1="mpp" data-participant-2="wi"><polygon fill="#181818" points="1213.499,347.3516,1223.499,351.3516,1213.499,355.3516,1217.499,351.3516" style="stroke:#181818;stroke-width:1;"></polygon><line style="stroke:#181818;stroke-width:1;" x1="921.5981" x2="1219.499" y1="351.3516" y2="351.3516"></line><text fill="#000000" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacing" textLength="39.019" x="933.5981" y="346.2856">(006)</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="44.5098" x="976.6172" y="346.2856">deliver</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="1021.127" y="346.2856">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="31.5034" x="1025.2593" y="346.2856">push</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="1056.7627" y="346.2856">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="152.604" x="1060.895" y="346.2856">notification(instruction)</text></g><line style="stroke:#000000;stroke-width:1;stroke-dasharray:2,2;" x1="10" x2="1333.8066" y1="360.3516" y2="360.3516"></line><text fill="#000000" font-family="sans-serif" font-size="11" font-weight="bold" lengthAdjust="spacing" textLength="41.3467" x="15" y="370.562">[error]</text><g class="message" data-participant-1="pns" data-participant-2="mq"><polygon fill="#181818" points="116.1372,406.4219,106.1372,410.4219,116.1372,414.4219,112.1372,410.4219" style="stroke:#181818;stroke-width:1;"></polygon><line style="stroke:#181818;stroke-width:1;" x1="110.1372" x2="395.0762" y1="410.4219" y2="410.4219"></line><text fill="#000000" font-family="sans-serif" font-size="13" font-weight="bold" lengthAdjust="spacing" textLength="39.019" x="117.1372" y="397.7896">(007)</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="85.5791" x="160.1563" y="390.2231">acknowledge</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="245.7354" y="390.2231">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="21.3345" x="249.8677" y="390.2231">the</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="271.2021" y="390.2231">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="31.5034" x="275.3345" y="390.2231">push</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="4.1323" x="306.8379" y="390.2231">&nbsp;</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="73.106" x="310.9702" y="390.2231">notification</text><text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="37.0259" x="253.6033" y="405.356">event</text></g></g></svg></div></div>
+
+<p>The following table describes the steps of the sequence diagram in more detail:</p>
+<table>
+<thead>
+<tr>
+<th>No</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>001</td>
+<td>The PNS continuously fetches push notification events from the <a href="../08-message-queue/01-message-queue.html#82-push-notification-queue">push notification queue</a>. Each event contains the <em>mdvm_wi_id</em> and an instruction for the WI, and triggers the Send Push Notification operation.</td>
+</tr>
+<tr>
+<td>002</td>
+<td>The PNS looks up the <em>mpp_registration_token</em> stored for the account in the <a href="#73-pns-account-database">PNS account database</a> using the <em>mdvm_wi_id</em> as the indexed lookup key. If the user did not opt in to push notifications, no <em>mpp_registration_token</em> is stored and the PNS acknowledges the event without a delivery.</td>
+</tr>
+<tr>
+<td>003</td>
+<td>The PNS sends the push notification to the MPP through <a href="https://firebase.google.com/docs/cloud-messaging">Firebase Cloud Messaging</a> (FCM) using the <em>mpp_registration_token</em>, configured with the settings described above to maximize delivery priority.</td>
+</tr>
+<tr>
+<td>004</td>
+<td>The MPP responds indicating whether the push notification was accepted.</td>
+</tr>
+<tr>
+<td>005 - 006</td>
+<td><strong>Steps 005 - 006 only occur if the MPP responds with ok</strong> <br> The PNS acknowledges the push notification event after handing the notification over to the MPP. Events that are not acknowledged are redelivered by the push notification queue and reprocessing them is idempotent, as resending the notification only retriggers the instruction for the WI. The MPP then delivers the push notification to the WI, either directly (Android) or via APNs (iOS). The delivery is best-effort: the notification carries no security-relevant payload and only signals the WI to fetch and confirm actions through authenticated pull requests, e.g. to confirm a revocation through a <em>mdvm_token</em> renewal attempt before self-locking.</td>
+</tr>
+<tr>
+<td>007</td>
+<td><strong>Step 007 only occurs if the MPP responds with an error</strong> <br> If the MPP responds with an <a href="https://firebase.google.com/docs/cloud-messaging/manage-tokens#detect-invalid-responses-from-the-fcm-backend">error message</a> indicating that the <em>mpp_registration_token</em> is invalid or expired, the PNS acknowledges the push notification event.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="723-purge-account">7.2.3 Purge Account<a class="headerlink" href="#723-purge-account" title="Permanent link">¶</a></h3>
+<div class="admonition note">
+<p class="admonition-title">Planned update</p>
+<p>This section will be completed and expanded in a future release.</p>
+</div>
+<h2 id="73-pns-account-database">7.3 PNS Account Database<a class="headerlink" href="#73-pns-account-database" title="Permanent link">¶</a></h2>
+<p>The PNS account database stores the necessary information for each Wallet Instance registered for push notifications:</p>
+<ul>
+<li>mdvm_wi_id</li>
+<li>mpp_registration_token &amp; timestamp of the registration</li>
+</ul>
+<p>Access to the database is secured by mutual TLS to encrypt and authenticate communication to the PNS.</p>
+<p>Unlike the other backends, the PNS holds no revocation state, so it can deliver the push notification for <a href="../03-data-flows/13-wallet-revocation.html#wallet-instance-self-locking">wallet self-lock</a>.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden="">
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"></path></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      Copyright © 2026 MAI-DGCTI <br>Licensed under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>
+    </div>
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["content.code.copy", "content.action.view", "navigation.expand", "navigation.indexes", "navigation.instant", "navigation.instant.prefetch", "navigation.path", "navigation.sections", "navigation.top", "navigation.tracking", "search.highlight", "search.suggest", "toc.follow", "toc.integrate"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"provider": "mike"}}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+        <script src="../../assets/mkdocs_puml/puml.js"></script>
+      
+        <script src="../../assets/external/unpkg.com/mermaid@11/dist/mermaid.min.js"></script>
+      
+    
+  
+<script id="init-glightbox">document.querySelectorAll('.glightbox').forEach(function(element) {
+    try {
+        var img = element.querySelector('img');
+        if (img) {
+            const imageSrc = img.dataset.src || img.src;
+            if (imageSrc) {
+                element.setAttribute('href', imageSrc);
+            } else {
+                console.log('No img element with src or data-src attribute found');
+            }
+        } else {
+            console.log('No img element found');
+        }
+    } catch (error) {
+        console.log('Error:', error);
+    }
+});
+const lightbox = GLightbox({"touchNavigation": true, "loop": false, "zoomable": true, "draggable": true, "openEffect": "zoom", "closeEffect": "zoom", "slideEffect": "slide"});
+document$.subscribe(()=>{ lightbox.reload(); });
+</script></body></html>
