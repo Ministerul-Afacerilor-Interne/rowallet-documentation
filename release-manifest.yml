@@ -23,7 +23,7 @@ architecture-concept/01-scope/01-scope.md: true
 # 2 Architecture
 architecture-concept/02-architecture/01-decomposition.md: true                 # 2.1 Decomposition
 architecture-concept/02-architecture/02-data-register.md: false                # 2.2 Data Register
-architecture-concept/02-architecture/03-cryptography.md: false                 # 2.3 Cryptography
+architecture-concept/02-architecture/03-cryptography.md: true                  # 2.3 Cryptography
 architecture-concept/02-architecture/04-communication-channels.md: true        # 2.4 Communication Channels
 architecture-concept/02-architecture/04-communication-channels.md#241-tls-cipher-suites: false  # 2.4.1 TLS Cipher Suites
 architecture-concept/02-architecture/04-communication-channels.md#242-ct-log-monitoring: false  # 2.4.2 CT Log Monitoring
@@ -31,10 +31,10 @@ architecture-concept/02-architecture/05-mobile-devices.md: true                #
 
 # 3 Data Flows
 # 3.1 Wallet
-architecture-concept/03-data-flows/11-wallet-activation.md: false              # 3.1.1 Wallet Activation
-architecture-concept/03-data-flows/12-wallet-dashboard.md: false               # 3.1.2 Wallet Dashboard
-architecture-concept/03-data-flows/13-wallet-revocation.md: false              # 3.1.3 Wallet Revocation
-architecture-concept/03-data-flows/14-wallet-deletion.md: false                # 3.1.4 Wallet Deletion
+architecture-concept/03-data-flows/11-wallet-activation.md: true               # 3.1.1 Wallet Activation
+architecture-concept/03-data-flows/12-wallet-dashboard.md: true                # 3.1.2 Wallet Dashboard
+architecture-concept/03-data-flows/13-wallet-revocation.md: true               # 3.1.3 Wallet Revocation
+architecture-concept/03-data-flows/14-wallet-deletion.md: true                 # 3.1.4 Wallet Deletion
 # 3.2 PID
 architecture-concept/03-data-flows/21-pid-issuance.md: true                    # 3.2.1 PID Issuance
 architecture-concept/03-data-flows/22-remote-pid-presentation.md: true         # 3.2.2 Remote PID Presentation
@@ -57,18 +57,19 @@ architecture-concept/06-mdvm/02-mdvm-android.md: false                         #
 architecture-concept/06-mdvm/02-mdvm-ios.md: false                             # 6.2.2 MDVM Flow for iOS
 
 # 7 Push Notification Service
-architecture-concept/07-push-notification-service/01-push-notification-service.md: false
+architecture-concept/07-push-notification-service/01-push-notification-service.md: true
+architecture-concept/07-push-notification-service/01-push-notification-service.md#723-purge-account: false  # 7.2.3 Purge Account
 
 # 8 Message Queue
 architecture-concept/08-message-queue/01-message-queue.md: false
 
 # 9 UI/UX (9.1 Design Process and User Studies and 9.4 Design System: see "exclude")
-architecture-concept/09-ui-ux/00-index.md: false                               # 9 UI/UX
-architecture-concept/09-ui-ux/02-userflow-diagrams.md: false                   # 9.1 User Flow Diagrams (German 9.2)
-architecture-concept/09-ui-ux/03-details-on-a11y.md: false                     # 9.2 Accessibility (German 9.3)
+architecture-concept/09-ui-ux/00-index.md: true                                # 9 UI/UX
+architecture-concept/09-ui-ux/02-userflow-diagrams.md: true                    # 9.1 User Flow Diagrams (German 9.2)
+architecture-concept/09-ui-ux/03-details-on-a11y.md: true                      # 9.2 Accessibility (German 9.3)
 
 # Appendix
-architecture-concept/appendix/eidFlow.md: false                                # A.1 eID Flow
+architecture-concept/appendix/eidFlow.md: true                                 # A.1 eID Flow
 
 exclude:
   - .gitlab-ci.yml                               # internal CI

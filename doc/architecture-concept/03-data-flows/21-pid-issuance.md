@@ -66,7 +66,7 @@ skinparam BoxPadding 100
 title
   PID Issuance
 
-  <font color=$eID>$eID</font> sequence numbers for the CEI verification, which is not described in this document
+  <font color=$eID>$eID</font> sequence numbers for the CEI verification, which is described in appendix A.1 eID Flow
   <font color=$details>$details</font> sequence numbers for steps detailed in other diagrams
   solid line arrows represent technical functionality, dotted line arrows represent non-technical/user functionality
 end title
@@ -76,7 +76,7 @@ participant wpb as "Wallet Provider Backend (WPB)"
 participant wscd as "Remote WSCA (RWSCA)"
 participant wi as "Wallet Instance / App (WI)"
 participant pp as "PID Provider (PP)"
-participant es as "eID Server of the MoIA (ES)"
+participant es as "eID Server"
 
 autonumber "<b>(000)"
 
@@ -84,7 +84,7 @@ u --> wi : open wallet
 u <--> wi : user authentication
 
 alt #lightyellow Initial issuance
-  u --> wi : request issuance of PID
+  u <--> wi : request issuance of PID, confirm the identification with the CEI, enter the CAN and the CEI authentication PIN
 
   wi <-> pp : tls() fetch and verify signed PID Issuer metadata //pp_meta_data//
 
@@ -107,8 +107,8 @@ alt #lightyellow Initial issuance
   'CEI verification
   pp -> wi : tls() HTTP 303 starting the CEI verification (//pp_finish_authorization_uri//)
   color($eID)
-  u <--> wi : ask user for consent to verify the CEI, user taps the CEI against the back of the device
-  wi <-> es : tls() CEI verification (not described in this document)
+  u --> wi : user taps the CEI against the back of the device
+  wi <-> es : tls() CEI verification (see appendix A.1 eID Flow)
   color($ROWallet)
   wi -> pp : tls() HTTP GET <//pp_finish_authorization_uri//>
   pp -> pp : if and only if the CEI verification bound to the issuance session succeeded: hold //pp_pid_data// established against RNEP with the issuance session, generate //pp_authorization_code// and //pp_dpop_nonce//
@@ -207,7 +207,7 @@ wi -> wi : verify and store //pp_pid_credential[]//, //pp_refresh_token// and as
 |-----|----|
 | 001 | The user opens/launches the Wallet Instance (App). |
 | 002 | The wallet instance checks whether a platform authenticator is set up for the mobile device to protect it from unauthorized use. If no platform authenticator is set up, the user is asked to first set up a platform authenticator for the mobile device. |
-| 003 | **Steps 003-036 only occur in the initial issuance.** <br/> The User explicitly requests a new PID, either because this is the very first PID issuance after installation of the WI, or because the administrative validity period of the previous logical PID has ended and the refresh token (*pp_refresh_token*) can no longer be used, so that the user is required to enrol again with their CEI. A WI that holds a Romanian PID does not offer this step; the user first has to [delete](23-pid-deletion.md) the PID it holds (RO_PID_01). |
+| 003 | **Steps 003-036 only occur in the initial issuance.** <br/> The User explicitly requests a new PID, either because this is the very first PID issuance after installation of the WI, or because the administrative validity period of the previous logical PID has ended and the refresh token (*pp_refresh_token*) can no longer be used, so that the user is required to enrol again with their CEI. A WI that holds a Romanian PID does not offer this step; the user first has to [delete](23-pid-deletion.md) the PID it holds (RO_PID_01). <br/> Before the PAR, the WI asks the user to confirm the identification with their CEI and to enter the CAN and the CEI authentication PIN, as described in [A.1 eID Flow](../appendix/eidFlow.md#usage-within-the-wallet-app), because the identification that starts in step 015 is short-lived. |
 | 004 | The Wallet Instance fetches OpenID4VCI Credential Issuer and Authorization Server metadata from the PID Provider to obtain relevant configuration parameters needed for the issuance. The WI and PP are always communicating via TLS and start a TLS session here. Before requesting a PID, the WI verifies that it is DGEP that is issuing (RO_PID_34): it requests the [signed metadata](https://openid.net/specs/openid-4-verifiable-credential-issuance-1_0.html#name-credential-issuer-metadata-p) (HTTP `Accept: application/jwt`) provided by the PID Provider and signed with *pp_access_cert_prvk*. The WI verifies the signed metadata with *pp_access_cert_pubk* contained in the *pp_access_cert* (encoded as `x5c` JOSE header, following [ETSI TS 119 411-8](https://www.etsi.org/deliver/etsi_ts/119400_119499/11941108/)), verifies that the certificate is valid, verifies the Certificate Revocation List (CRL) and verifies the certificate chain against the trust anchors of the Access Certificate Authorities in an Access Certificate Authority List of Trusted Entities. If this does not confirm that the PP is a PID Provider, the WI aborts the issuance. The Rulebook places no requirement on a registration certificate in the issuance of the PID; DGEP identifies itself to the WI by its access certificate. From the metadata, the WI takes: <ul><li>the `display` information of the PID Provider, with at least the locales `ro` and `en`</li><li>the batch size the PP issues in `batch_credential_issuance.batch_size`, which limits the number of device binding keys in a single Credential Request</li><li>that key attestations are required, by evaluating the `key_attestations_required` parameter within the `proof_types_supported` parameter, which contains an object with the value `iso_18045_high`</li></ul> |
 | 005 | The WI fetches a fresh Wallet Instance Attestation ad-hoc from its Wallet Provider Backend as described in the [Create WIA](../04-wallet-provider-backend/01-wallet-provider-backend.md#422-create-wia) operation. A dedicated WIA is requested for each issuance. |
 | 006 - 008 | The Wallet Instance requests a challenge from the PID Provider (PP) for the generation of the Wallet Instance Attestation PoP. The challenge guarantees freshness of the presentation to the PP. The process is described in detail in the [challenge retrieval](https://datatracker.ietf.org/doc/html/draft-ietf-oauth-attestation-based-client-auth-06#name-challenge-retrieval) section of Attestation-Based Client Authentication. |
@@ -218,8 +218,8 @@ wi -> wi : verify and store //pp_pid_credential[]//, //pp_refresh_token// and as
 | 013 | The PP responds with the *pp_par_request_uri*.|
 | 014 | The WI sends an Authorization Request by calling *pp_par_request_uri*. |
 | 015 | The PP responds with an HTTP 303 that hands the flow over to the CEI verification. It conveys to the WI the *pp_finish_authorization_uri*, which points to the PP and the issuance session and which the WI calls once the CEI verification has ended. |
-| 016 | The WI asks the user for consent to the verification of their CEI. When the user consents, they tap their CEI against the back of the device on which the WI is installed. |
-| 017 | The eID Server of the MoIA verifies the CEI, in the course of the authorization request that the WI began in step 011. The verification of the CEI is bound to the issuance session and to the Wallet Instance that receives the PID (RO_PID_31). The CEI verification is not described in this document. |
+| 016 | The user taps their CEI against the back of the device on which the WI is installed. The consent, the CAN and the CEI authentication PIN were already collected in step 003. |
+| 017 | The eID Server verifies the CEI, in the course of the authorization request that the WI began in step 011. The verification of the CEI is bound to the issuance session and to the Wallet Instance that receives the PID (RO_PID_31). The CEI verification is described in [A.1 eID Flow](../appendix/eidFlow.md). |
 | 018 | After the CEI verification has ended, the WI calls the *pp_finish_authorization_uri*. |
 | 019 | The PP checks the outcome of the CEI verification bound to this issuance session. If and only if the verification succeeded, the PP completes the authorization: it holds the PID attribute values *pp_pid_data* with the issuance session, established against RNEP (RO_PID_04, RO_PID_43), and generates the authorization code *pp_authorization_code* and a DPoP nonce *pp_dpop_nonce*. The PP does not issue a PID on the basis of a self-asserted identity, or of a document that is expired or reported lost or stolen. |
 | 020 | The PP returns the [Authorization Response](https://openid.github.io/OpenID4VCI/openid-4-verifiable-credential-issuance-wg-draft.html#name-successful-authorization-re) as an HTTP 302 redirect to *wpb_redirect_uri*, which contains the authorization code (*pp_authorization_code*), `iss` and `state`. The response carries *pp_dpop_nonce* in the `DPoP-Nonce` HTTP header, so that the WI can include it in the DPoP proof of the Token Request in step 034 without a further round trip. If the verification failed, the redirect carries an OAuth error instead of the authorization code. This Authorization Response in the context of OpenID4VCI is not to be confused with the OpenID4VP Authorization Response. |

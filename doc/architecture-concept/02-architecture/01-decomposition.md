@@ -16,7 +16,7 @@ In Romania, the PID Provider is the General Directorate for Persons' Records (DG
 |-------------------------------|--------------|------------------------------------------------------------------------------------------------------|
 | User                          | USER         | Entity that uses the Wallet. Natural person to whom the PID belongs. |
 | PID Provider                  | PP           | Entity that verifies the identity of the User, issues the PID to the User's Wallet and publishes information to let Relying Parties verify the validity of the PID. |
-| eID Server                    | ES           | Entity that verifies the eID Card of the User and provides the contained data groups to the PID Provider. |
+| eID Server                    | -            | Entity of the Ministry of Internal Affairs (MoIA) that verifies the Romanian electronic identity card (CEI) of the User and provides the PID attribute values of the User from the National Register of Persons (RNEP) to the PID Provider. |
 | EAA Provider                  | EP           | Entity that issues Electronic Attestations of Attributes (EAA), including QEAA and PubEAA, to the User's Wallet. |
 | Wallet Provider               | WP           | Entity that provides the Wallet Solution. |
 | Relying Party                 | RP           | Entity that relies on the PID. |
@@ -102,6 +102,7 @@ Relying Parties must register and declare their intended use of EUDI Wallet data
 | Remote WSCA Client                   | Client for accessing Remote WSCA (RWSCA) operations. |
 | PNS Client                           | Client for accessing Push Notification Service operations. |
 | Feature Flag Client                  | Client for fetching and caching feature flags from the Feature Flag Service (FFS). |
+| eID Client                           | Client for verifying the Romanian electronic identity card (CEI) with the eID Server during the PID issuance, see [A.1 eID Flow](../appendix/eidFlow.md). |
 
 ## 2.1.5 Wallet Provider Backend (WPB)
 
